@@ -11,8 +11,8 @@ Only the scaffold exists:
 
 - `src/scripts/`: the repo's own tooling, plain JS; repo-kit's stamped
   copies sit in `src/scripts/.kit/` and its tests in `src/test/.kit/`.
-- `scripts/blender/`: the Blender targets, at the root because the SDK
-  reads `scripts/blender/targets.json` there.
+- `src/blender/`: the Blender targets and their manifest,
+  `src/blender/targets.json`, which the SDK's `build.sh` reads.
 
 ## Dependencies
 
@@ -27,6 +27,6 @@ Only the scaffold exists:
 
 - `src/`
 - `src/static/assets/driftwood-isle/`
-- `scripts/blender/driftwood-isle/`
+- `src/blender/`
 - `art/driftwood*`
 - tests naming driftwood (305 files in test/)

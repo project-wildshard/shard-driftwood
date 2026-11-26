@@ -67,8 +67,8 @@ goes in `tmp/<task>/` and is deleted when done.
 
 - `src/scripts/`: the repo's own tooling, plain JS; repo-kit's stamped
   copies sit in `src/scripts/.kit/` and its tests in `src/test/.kit/`.
-- `scripts/blender/`: the Blender targets (the SDK reads its manifest
-  from the root). `test/`: the shard's own tests.
+- `src/blender/`: the Blender targets (the SDK reads its manifest,
+  `src/blender/targets.json`). `test/`: the shard's own tests.
 - `docs/`: living docs. `docs/plans/` is the queue, `docs/tasks/asks/`
   the receipts.
 - `project/`: history. `journal/`, `origins/` (the meta-repo plans this
