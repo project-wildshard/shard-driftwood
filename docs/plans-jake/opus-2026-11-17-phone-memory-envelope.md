@@ -3,7 +3,7 @@
 > Written by: Claude (lane mini-zonemem)
 
 > **State:** draft, 2026-11-17. One cut row, unclaimed. Opened by meta
-> `docs/plans/MEMORY-GATES-PLAN.md` MG11 (J410, Jake 2026-11-17 ~17:05
+> `docs/plans-jake/MEMORY-GATES-PLAN.md` MG11 (J410, Jake 2026-11-17 ~17:05
 > Cancún: *"all the zones should be optimized for memory"*). The
 > phone's target is engine `PHONE_PLAYING_BYTES`, 1.0 GB; J408's
 > 1.5 GB refusal is only the safety net.
