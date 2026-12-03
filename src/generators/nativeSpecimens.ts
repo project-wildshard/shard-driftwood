@@ -114,7 +114,7 @@ export function nativeSpecimenCatalogue(geometry: ReadonlyMap<string, BufferGeom
       [{ kind: 'box', x: 0, y: COUNTER_TOP.y / 2, z: 0, hx: COUNTER_TOP.w / 2, hy: COUNTER_TOP.y / 2, hz: COUNTER_TOP.d / 2 + 0.02 }], { geometry: 'tradeCounter', material: 'still' });
     const kit = (rows: Readonly<Record<string, string>>): Map<string, BufferGeometry> => new Map(Object.entries(rows).map(([part, slot]) => [part, get(slot)]));
     const trader = nativeTraderRest(kit(groups.trader), coat);
-    add('trader', 'trader', 'The trader', 'people', 'flesh', trader, {}, undefined, figureColliderRows(FIGURE_CATALOGUE.figures['trader']?.phone));
+    add('trader', 'trader', 'The trader', 'people', 'flesh', trader, {}, undefined, figureColliderRows(FIGURE_CATALOGUE.figures.trader?.phone));
     return parseWorldSceneModels({ product: 'driftwood-isle', models });
   } finally { coat.dispose(); still.dispose(); }
 }

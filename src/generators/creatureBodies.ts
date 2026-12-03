@@ -58,7 +58,7 @@ const LEG_IDX: readonly LegIdx[] = [0, 1, 2];
 const LEG_Z: Record<LegIdx, number> = [0.08, -0.03, -0.14], LEG_FAN: Record<LegIdx, number> = [0.07, 0, -0.07];
 
 function buildCrab(v: VariantDef, rng: Rng): AnimalSpecies {
-  const cs = Number(v.traits?.['clawScale'] ?? 1);
+  const cs = Number(v.traits?.clawScale ?? 1);
   const bones: BoneDef[] = [
     { name: 'body', parent: null, pos: [0, 0.20, 0] },
     { name: 'head', parent: 'body', pos: [0, 0.24, 0.22] },
@@ -338,7 +338,7 @@ function sailorHead(fh: FaceHead, bone: number, eyes: THREE.Vector3[]): THREE.Bu
     const k2 = (pos[i * 3] ?? 0) >= 0 ? 0 : 1;
     side[k2]?.add(new THREE.Vector3(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2])); sn[k2] = (sn[k2] ?? 0) + 1;
   }
-  for (const k2 of [0, 1]) { const n2 = sn[k2] ?? 0, v2 = side[k2]; if (n2 > 2 && v2) eyes[k2] = v2.divideScalar(n2).add(new THREE.Vector3(0, 0, 0.004)); }
+  for (const k2 of [0, 1]) { const n2 = sn[k2] ?? 0, v2 = side[k2]; if (n2 > 2 && v2 !== undefined) eyes[k2] = v2.divideScalar(n2).add(new THREE.Vector3(0, 0, 0.004)); }
   const g = new THREE.BufferGeometry(), cnt = fh.count;
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from(fh.nrm), 3));
@@ -381,7 +381,7 @@ function buildSailor(v: VariantDef, rng: Rng, dHead: FaceHead): AnimalSpecies {
   for (const [i, sx] of [1, -1].entries()) {
     // the glows sit in the sockets: the generated head's painted cyan eyes, else the lofted skull's
     const at = dEyes[i] ?? new THREE.Vector3(sx * 0.04, 1.63, 0.11);
-    const eye = new THREE.SphereGeometry(dEyes[i] ? 0.019 : 0.024, 8, 6);
+    const eye = new THREE.SphereGeometry(dEyes[i] !== undefined ? 0.019 : 0.024, 8, 6);
     eye.translate(at.x, at.y, at.z);
     eyes.push(skinPlain(eye, head, 'eye', paint));
   }
@@ -448,14 +448,14 @@ const scaled = (c: RGB3, k: number, warm = 1): THREE.Color => srgb(Math.min(1, c
  */
 function boarPaintLow(v?: VariantDef): Paint {
   const t = v?.tint ?? {};
-  const baseC: RGB3 = t['base'] ?? [0.40, 0.255, 0.18];
+  const baseC: RGB3 = t.base ?? [0.40, 0.255, 0.18];
   const base = srgb(...baseC), back = scaled(baseC, 1.45, 1.04), belly = scaled(baseC, 0.66);
   const cheek = scaled(baseC, 1.32, 1.03), muzzle = scaled(baseC, 0.8);
-  const leg = scaled(baseC, 0.72), legDark = scaled(baseC, 0.42), hoof = srgb(...(t['hoof'] ?? [0.14, 0.10, 0.09]));
+  const leg = scaled(baseC, 0.72), legDark = scaled(baseC, 0.42), hoof = srgb(...(t.hoof ?? [0.14, 0.10, 0.09]));
   const crest = scaled(baseC, 1.2, 1.04), crestTip = scaled(baseC, 1.75, 1.08), earIn = srgb(0.52, 0.32, 0.30);
-  const snout = srgb(...(t['snout'] ?? [0.66, 0.40, 0.38]));
-  const tuskC: RGB3 = t['tusk'] ?? [0.95, 0.91, 0.80];
-  const tusk = srgb(...tuskC), tuskRoot = scaled(tuskC, 0.72), eye = srgb(...(t['eye'] ?? [0.02, 0.015, 0.01])), tail = scaled(baseC, 0.6);
+  const snout = srgb(...(t.snout ?? [0.66, 0.40, 0.38]));
+  const tuskC: RGB3 = t.tusk ?? [0.95, 0.91, 0.80];
+  const tusk = srgb(...tuskC), tuskRoot = scaled(tuskC, 0.72), eye = srgb(...(t.eye ?? [0.02, 0.015, 0.01])), tail = scaled(baseC, 0.6);
   return (out, x, y, _z, nx, ny, _nz, part, tt) => {
     switch (part) {
       case 'body':
@@ -492,17 +492,17 @@ function boarPaintLow(v?: VariantDef): Paint {
  */
 function bearPaintLow(v?: VariantDef): Paint {
   const t = v?.tint ?? {};
-  const baseC: RGB3 = t['base'] ?? [0.075, 0.062, 0.055];
+  const baseC: RGB3 = t.base ?? [0.075, 0.062, 0.055];
   const black = baseC[0] < 0.15;
   // a black bear's low-poly base is lifted to a warm charcoal so its facets still show
   const bC: RGB3 = black ? [baseC[0] * 2.2 + 0.05, baseC[1] * 2.0 + 0.045, baseC[2] * 1.9 + 0.045] : baseC;
-  const base = srgb(...bC), tip = srgb(...(t['tip'] ?? (black ? [0.30, 0.25, 0.21] : [0.68, 0.56, 0.40])));
-  const dark = scaled(bC, 0.55), belly = scaled(bC, 0.62), muzzle = srgb(...(t['muzzle'] ?? [0.46, 0.34, 0.23]));
-  const blaze = srgb(...(t['blaze'] ?? [0.85, 0.78, 0.62])), nose = srgb(...(t['nose'] ?? [0.05, 0.04, 0.04]));
-  const claw = srgb(...(t['claw'] ?? (black ? [0.16, 0.14, 0.12] : [0.6, 0.53, 0.42]))), pad = srgb(...(t['pad'] ?? [0.12, 0.09, 0.08]));
-  const eye = srgb(...(t['eye'] ?? [0.02, 0.015, 0.01])), earIn = scaled(bC, 0.8);
-  const hasBlaze = Boolean(v?.traits?.['blaze']);
-  const grizzle = Number(v?.traits?.['grizzle'] ?? 0.35);
+  const base = srgb(...bC), tip = srgb(...(t.tip ?? (black ? [0.30, 0.25, 0.21] : [0.68, 0.56, 0.40])));
+  const dark = scaled(bC, 0.55), belly = scaled(bC, 0.62), muzzle = srgb(...(t.muzzle ?? [0.46, 0.34, 0.23]));
+  const blaze = srgb(...(t.blaze ?? [0.85, 0.78, 0.62])), nose = srgb(...(t.nose ?? [0.05, 0.04, 0.04]));
+  const claw = srgb(...(t.claw ?? (black ? [0.16, 0.14, 0.12] : [0.6, 0.53, 0.42]))), pad = srgb(...(t.pad ?? [0.12, 0.09, 0.08]));
+  const eye = srgb(...(t.eye ?? [0.02, 0.015, 0.01])), earIn = scaled(bC, 0.8);
+  const hasBlaze = Boolean(v?.traits?.blaze);
+  const grizzle = Number(v?.traits?.grizzle ?? 0.35);
   return (out, x, y, z, nx, ny, nz, part, tt) => {
     switch (part) {
       case 'body':

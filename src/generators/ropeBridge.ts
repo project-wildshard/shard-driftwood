@@ -157,14 +157,14 @@ class RopeBridgeBuilder {
       if (deck) deck.pose(i, alpha, _p, _q); else { _p.set(sg.x, sg.y, sg.z); _q.set(sg.rot.x, sg.rot.y, sg.rot.z, sg.rot.w); }
       _p.x -= this.o.x; _p.y -= this.o.y; _p.z -= this.o.z; // the group stands at the origin: the holders are posed in its own space
       const h = this.holders[i];
-      if (!h) return;
+      if (h === undefined) return;
       h.position.copy(_p); h.quaternion.copy(_q); h.updateMatrix();
       h.matrixWorldNeedsUpdate = true;
     });
     // planks: flush with their segment's top face
     this.plankSpecs.forEach((pk, i) => {
       const h = this.holders[pk.seg];
-      if (!h) return;
+      if (h === undefined) return;
       _m.compose(_v.set(0, SEG_HY - 0.03, pk.z), _q2.identity(), _s.set(pk.w, 0.06, 0.3));
       this.planks.setMatrixAt(i, _m.premultiply(h.matrix));
     });
@@ -172,7 +172,7 @@ class RopeBridgeBuilder {
     // a joint's point at (x across, y up): segment k's start edge (the last segment's end edge for k = n)
     const joint = (k: number, x: number, y: number, out: THREE.Vector3): THREE.Vector3 => {
       const i = Math.min(k, n - 1), sg = this.segs[i], h = this.holders[i];
-      if (!sg || !h) return out.set(0, 0, 0);
+      if (sg === undefined || h === undefined) return out.set(0, 0, 0);
       return out.set(x, y, k < n ? -sg.hz : sg.hz).applyMatrix4(h.matrix);
     };
     for (let k = 0; k <= n; k++) this.live[k] = joint(k, 0, SEG_HY, _a).y;

@@ -18,7 +18,8 @@ import { Matrix4, Quaternion, Vector3 } from 'three';
 
 const ROOT = resolve(import.meta.dirname, '../../..');
 /** the folder holding the org's checkouts: WILDSHARD_REPOS, else this repo's parent */
-export const REPOS = resolve(process.env.WILDSHARD_REPOS || dirname(ROOT));
+const reposFromEnv = process.env.WILDSHARD_REPOS;
+export const REPOS = resolve(reposFromEnv !== undefined && reposFromEnv !== '' ? reposFromEnv : dirname(ROOT));
 const RIG = 'shard-nine-dragon/src/static/assets/nine-dragon-stack/viewmodel/fp-rig.glb';
 export const SRC = resolve(REPOS, RIG);
 /** the joints each arm keeps, in the skin's order */

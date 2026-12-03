@@ -319,10 +319,10 @@ export class ShrineBuilder {
 
     // ── anchors ──
     const A = (lx: number, lz: number, y: number, yaw: number): ShrineAnchor => { const [x, z] = this.W(lx, lz); return { x, y, z, yaw: this.spec.rot + yaw }; };
-    this.anchors['altar'] = A(0, MONO.z + 1.55, terrace, 0);
-    this.anchors['pool'] = A(0, POOL.z, wy, Math.PI);
-    this.anchors['stairFoot'] = A(0, STAIR.z1 + 0.6, this.ground(...this.W(0, STAIR.z1 + 0.6)), Math.PI);
-    this.anchors['ring'] = A(0, MONO.z, ringY, 0);
+    this.anchors.altar = A(0, MONO.z + 1.55, terrace, 0);
+    this.anchors.pool = A(0, POOL.z, wy, Math.PI);
+    this.anchors.stairFoot = A(0, STAIR.z1 + 0.6, this.ground(...this.W(0, STAIR.z1 + 0.6)), Math.PI);
+    this.anchors.ring = A(0, MONO.z, ringY, 0);
 
     // ── into own space: the site's origin subtracted from everything built where it stands ──
     const o = this.o;
@@ -370,9 +370,9 @@ export class ShrineBuilder {
   }
   private glyphDiamond(lx: number, y: number, lz: number, yaw: number, s: number): void {
     const pts: [number, number][] = [[0, s * 1.5], [s, 0], [0, -s * 1.5], [-s, 0]];
-    for (let k = 0; k < 4; k++) { const a = pts[k], b = pts[(k + 1) % 4]; if (a && b) this.glyphSeg(lx, lz, yaw, a[0], y + a[1], b[0], y + b[1], s * 0.16); }
+    for (let k = 0; k < 4; k++) { const a = pts[k], b = pts[(k + 1) % 4]; if (a !== undefined && b !== undefined) this.glyphSeg(lx, lz, yaw, a[0], y + a[1], b[0], y + b[1], s * 0.16); }
     const inner = 0.45;
-    for (let k = 0; k < 4; k++) { const a = pts[k], b = pts[(k + 1) % 4]; if (a && b) this.glyphSeg(lx, lz, yaw, a[0] * inner, y + a[1] * inner, b[0] * inner, y + b[1] * inner, s * 0.1); }
+    for (let k = 0; k < 4; k++) { const a = pts[k], b = pts[(k + 1) % 4]; if (a !== undefined && b !== undefined) this.glyphSeg(lx, lz, yaw, a[0] * inner, y + a[1] * inner, b[0] * inner, y + b[1] * inner, s * 0.1); }
   }
   private glyphCircle(lx: number, y: number, lz: number, r: number, yaw = 0): void {
     const n = 12;
@@ -392,7 +392,7 @@ export class ShrineBuilder {
     const pts: [number, number][] = [];
     const k = rng.int(3, 5);
     for (let i = 0; i < k; i++) pts.push([rng.range(-0.16, 0.16), -h / 2 + (i / (k - 1)) * h]);
-    for (let i = 0; i < k - 1; i++) { const p = pts[i], q = pts[i + 1]; if (p && q) stroke(p[0], p[1], q[0], q[1]); }
+    for (let i = 0; i < k - 1; i++) { const p = pts[i], q = pts[i + 1]; if (p !== undefined && q !== undefined) stroke(p[0], p[1], q[0], q[1]); }
     if (rng.next() < 0.6) { const y = rng.range(-h * 0.3, h * 0.3); stroke(-0.14, y, 0.14, y + rng.range(-0.1, 0.1)); }
   }
 

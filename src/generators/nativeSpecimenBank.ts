@@ -21,11 +21,11 @@ function fixedBlobRows(fixed: ReadonlyMap<string, Uint8Array>): { byUrl: Readonl
   const bytes = fixed.get('data/fixedBlobs.generated.json');
   if (bytes === undefined) throw new Error('Missing owned fixed blob rows');
   const rows: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
-  const byUrl = isRecord(rows) ? rows['byUrl'] : undefined, blobs = isRecord(rows) ? rows['blobs'] : undefined;
+  const byUrl = isRecord(rows) ? rows.byUrl : undefined, blobs = isRecord(rows) ? rows.blobs : undefined;
   if (!isRecord(byUrl) || !Array.isArray(blobs)) throw new Error('Invalid owned fixed blob rows');
   const names: Record<string, string> = {}, sources = new Map<string, string>();
   for (const [url, name] of Object.entries(byUrl)) if (typeof name === 'string') names[url] = name;
-  for (const row of blobs as readonly unknown[]) if (isRecord(row) && typeof row['name'] === 'string' && typeof row['source'] === 'string') sources.set(row['name'], row['source']);
+  for (const row of blobs as readonly unknown[]) if (isRecord(row) && typeof row.name === 'string' && typeof row.source === 'string') sources.set(row.name, row.source);
   return { byUrl: names, sources };
 }
 

@@ -11,13 +11,13 @@ const validCost = (value: unknown): value is number => typeof value === 'number'
 
 /** Validate untrusted cached metadata through the same declaration schema as the original shard file. */
 export function driftwoodFixedShardfileRows(input: unknown): DriftwoodFixedShardfile {
-  if (!isRecord(input) || !isRecord(input['libraryCost'])) throw new Error('Missing Driftwood fixed shard file metadata');
-  const cost = input['libraryCost'];
-  if (!validCost(cost['resident']) || !validCost(cost['compressed'])) throw new Error('Invalid Driftwood fixed library cost');
-  return { terrain: parseShardfileField('terrain', input['terrain']), props: parseShardfileField('props', input['props']),
-    tiles: parseShardfileField('tiles', input['tiles']), files: parseShardfileField('files', input['files']),
-    library: parseShardfileField('library', input['library']), critical: parseShardfileField('critical', input['critical']),
-    libraryCost: { resident: cost['resident'], compressed: cost['compressed'] } };
+  if (!isRecord(input) || !isRecord(input.libraryCost)) throw new Error('Missing Driftwood fixed shard file metadata');
+  const cost = input.libraryCost;
+  if (!validCost(cost.resident) || !validCost(cost.compressed)) throw new Error('Invalid Driftwood fixed library cost');
+  return { terrain: parseShardfileField('terrain', input.terrain), props: parseShardfileField('props', input.props),
+    tiles: parseShardfileField('tiles', input.tiles), files: parseShardfileField('files', input.files),
+    library: parseShardfileField('library', input.library), critical: parseShardfileField('critical', input.critical),
+    libraryCost: { resident: cost.resident, compressed: cost.compressed } };
 }
 
 /** Build the declared world from owned bytes and publish only its hash-bound asset closure. */

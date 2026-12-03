@@ -65,7 +65,7 @@ export function boatGeometry(seed = 0x5ea1): { hull: THREE.BufferGeometry; sail:
   // the ring's winding (the same at every station): its signed area picks which way the quads face out
   const r0 = ring(stAt(9)).p;
   let area = 0;
-  for (let k = 0; k < r0.length; k++) { const a = r0[k], b = r0[(k + 1) % r0.length]; if (a && b) area += a[0] * b[1] - b[0] * a[1]; }
+  for (let k = 0; k < r0.length; k++) { const a = r0[k], b = r0[(k + 1) % r0.length]; if (a !== undefined && b !== undefined) area += a[0] * b[1] - b[0] * a[1]; }
   const ccw = area > 0;
   const hull: number[] = [], hullCol: string[] = [];
   const face = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, col: string) => {
@@ -76,7 +76,7 @@ export function boatGeometry(seed = 0x5ea1): { hull: THREE.BufferGeometry; sail:
     const sa = stAt(i), sb = stAt(i + 1), ra = ring(sa), rb = ring(sb), n = ra.p.length;
     for (let k = 0; k < n; k++) {
       const pa = ra.p[k], qa = ra.p[(k + 1) % n], pb = rb.p[k], qb = rb.p[(k + 1) % n];
-      if (!pa || !qa || !pb || !qb) continue;
+      if (pa === undefined || qa === undefined || pb === undefined || qb === undefined) continue;
       const A = V(pa[0], pa[1], sa.z), B = V(qa[0], qa[1], sa.z), Cc = V(qb[0], qb[1], sb.z), D = V(pb[0], pb[1], sb.z), col = ra.c[k] ?? K.plankA;
       if (ccw) { face(A, B, Cc, col); face(A, Cc, D, col); } else { face(A, Cc, B, col); face(A, D, Cc, col); }
     }
@@ -86,7 +86,7 @@ export function boatGeometry(seed = 0x5ea1): { hull: THREE.BufferGeometry; sail:
   const contour = rN.p.map(([x, y]) => new THREE.Vector2(x, y));
   for (const tri of THREE.ShapeUtils.triangulateShape(contour, [])) {
     const pa = contour[tri[0] ?? 0], pb = contour[tri[1] ?? 0], pc = contour[tri[2] ?? 0];
-    if (!pa || !pb || !pc) continue;
+    if (pa === undefined || pb === undefined || pc === undefined) continue;
     const A = V(pa.x, pa.y, sN.z), B = V(pb.x, pb.y, sN.z), Cc = V(pc.x, pc.y, sN.z);
     const nz = (B.x - A.x) * (Cc.y - A.y) - (B.y - A.y) * (Cc.x - A.x);
     if (nz > 0) face(A, B, Cc, K.wale); else face(A, Cc, B, K.wale);

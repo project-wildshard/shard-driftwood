@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import rows from '../data/physicsRows.json' with { type: 'json' };
 import solidRows from '../data/solidRows.json' with { type: 'json' };
-import { solidRowsFromBake, type BakedSolid } from './solidRows';
+import { solidRowsFromBake } from './solidRows';
 
 test('the prop solid rows are the bake\'s solids, owner by owner', () => {
-  const fresh = solidRowsFromBake(rows.solids as BakedSolid[], readFileSync(new URL('../data/physics-colliders.bin', import.meta.url)));
+  const fresh = solidRowsFromBake(rows.solids, readFileSync(new URL('../data/physics-colliders.bin', import.meta.url)));
   expect(fresh).toEqual(solidRows);
   const shapes = fresh.flatMap(row => row.shapes);
   expect(shapes.filter(shape => shape.kind === 'capsule')).toHaveLength(614);
@@ -25,6 +25,6 @@ test('the prop solid rows are the bake\'s solids, owner by owner', () => {
   const boxes = shapes.filter(shape => shape.kind === 'box'), bakedBoxes = kept.filter(solid => solid.shape === 1);
   expect(boxes).toHaveLength(bakedBoxes.length);
   const bits = (values: readonly number[]): number[] => values.map(Math.fround);
-  const sorted = (poses: number[][]): string => JSON.stringify(poses.map(bits).sort());
+  const sorted = (poses: number[][]): string => JSON.stringify(poses.map(bits).sort((a, b) => { const x = String(a), y = String(b); return x < y ? -1 : x > y ? 1 : 0; }));
   expect(sorted(boxes.map(box => box.kind === 'box' ? [box.x, box.y, box.z, box.hx, box.hy, box.hz] : []))).toBe(sorted(bakedBoxes.map(solid => solid.at.concat(solid.half ?? []))));
 });

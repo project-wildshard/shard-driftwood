@@ -40,7 +40,7 @@ export function pierCoarse(p: PierParams): THREE.BufferGeometry {
       quad([a[0], y0, a[2]], [b[0], y0, b[2]], [b[0], y1, b[2]], [a[0], y1, a[2]], [(a[0] + b[0]) / 2 - x, 0, (a[2] + b[2]) / 2 - z], body);
     }
     const [a, b, d, e] = c;
-    if (a && b && d && e) quad([a[0], y1, a[2]], [b[0], y1, b[2]], [d[0], y1, d[2]], [e[0], y1, e[2]], [0, 1, 0], cap);
+    if (a !== undefined && b !== undefined && d !== undefined && e !== undefined) quad([a[0], y1, a[2]], [b[0], y1, b[2]], [d[0], y1, d[2]], [e[0], y1, e[2]], [0, 1, 0], cap);
   };
 
   // ── the deck: one slab through the profile's corners (pierDeckAt and pierHalfWidthAt are straight between them) ──

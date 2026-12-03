@@ -109,8 +109,8 @@ function buildFoliageScenes(): DriftwoodFoliageScenes {
     }) : [];
   }
   const reef = modelRows.get('reef');
-  if (reef?.file['phone'] === undefined) throw new Error('Missing phone reef batch');
-  reef.file['desktop'] = reef.file['phone'];
+  if (reef?.file.phone === undefined) throw new Error('Missing phone reef batch');
+  reef.file.desktop = reef.file.phone;
   for (const spec of specModels) for (const variant of spec.author.variants) {
     const family = spec.key === 'palm' ? 'palms' : 'hibiscus', file: Record<string, string> = {};
     for (const tier of TIERS) file[tier] = `models/${family}/${tier}/${variant.id}.glb`;
@@ -159,7 +159,7 @@ const isPhoneFile = (name: string): boolean => name.endsWith('-phone.glb');
 
 function halfPalmWind(geometry: BufferGeometry): BufferGeometry {
   const sway = geometry.getAttribute('aSway');
-  const bits = Uint16Array.from(sway.array, DataUtils.toHalfFloat);
+  const bits = Uint16Array.from(sway.array, (v) => DataUtils.toHalfFloat(v));
   return geometry.setAttribute('aSway', new Float16BufferAttribute(bits, sway.itemSize));
 }
 
@@ -217,6 +217,6 @@ export async function driftwoodFoliageSceneOutput(ctx: Pick<ProjectGenerationCon
     const bytes = files.get(name);
     if (bytes === undefined || files.size !== FOLIAGE_SCENE_FILES.length) throw new Error('Driftwood foliage scene cache inventory differs');
     // The palm batch's compact native attributes are directly readable from its GLB.
-    return name === PHONE_PALMS ? nameBlob(name, 'glb', bytes) : nameMeshoptBlob(name, bytes, {}, ctx.meshoptNoLarger);
+    return name === PHONE_PALMS ? Promise.resolve(nameBlob(name, 'glb', bytes)) : nameMeshoptBlob(name, bytes, {}, ctx.meshoptNoLarger);
   })));
 }

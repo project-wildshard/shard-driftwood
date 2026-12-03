@@ -57,9 +57,9 @@ function evaluate(program: Program, read: (name: string) => number): number[] {
   for (const node of program.nodes as readonly Record<string, unknown>[]) {
     const at = (key: string): number => scratch[node[key] as number] ?? Number.NaN, a = (): number => at('a'), b = (): number => at('b');
     let value: number;
-    switch (node['op']) {
-      case 'constant': value = node['value'] as number; break;
-      case 'read': value = inputs[node['index'] as number] ?? Number.NaN; break;
+    switch (node.op) {
+      case 'constant': value = node.value as number; break;
+      case 'read': value = inputs[node.index as number] ?? Number.NaN; break;
       case 'neg': value = -a(); break;
       case 'sin': value = Math.sin(a()); break;
       case 'cos': value = Math.cos(a()); break;
@@ -78,7 +78,7 @@ function evaluate(program: Program, read: (name: string) => number): number[] {
       case 'hypot3': value = Math.hypot(a(), b(), at('c')); break;
       case 'gt': value = Number(a() > b()); break;
       case 'select': value = at('test') !== 0 ? at('yes') : at('no'); break;
-      default: throw new Error(`creature pose ${program.id}: op ${String(node['op'])}`);
+      default: throw new Error(`creature pose ${program.id}: op ${String(node.op)}`);
     }
     scratch.push(value);
   }
@@ -242,7 +242,7 @@ export function driftwoodCreatureSkins(bodies: readonly BakedCreatureBody[], spe
     const head = made[0]; if (head === undefined) throw new Error(`creature skin ${kind}: a species with no variants`);
     const table = new TextEncoder().encode(encodeCanonicalJson({ version: 1, skins: Object.fromEntries(made.map(entry => [entry.variant, hashImmutableBytes(entry.skin)])) }));
     const look: Look = { id: lookId, species: row.id, recipe: 'platform.skin', material: null,
-      parameters: { skin: hashImmutableBytes(head.skin), variants: hashImmutableBytes(table) }, animation: { recipe: 'platform.clips', parameters: { attackSpan: 1 } } } as Look;
+      parameters: { skin: hashImmutableBytes(head.skin), variants: hashImmutableBytes(table) }, animation: { recipe: 'platform.clips', parameters: { attackSpan: 1 } } };
     const intensity = EYE_GLOW[kind];
     const materials = intensity === undefined ? {} : { [eyeMaterial]: { family: 'pbr', colour: [1, 1, 1], vertexColours: true, roughness: 0.4, metalness: 0, envStrength: 1,
       emissive: GLOW.map(srgb), emissiveIntensity: intensity } };
@@ -292,7 +292,8 @@ export async function bakedCreatureBodies(read: (url: string) => Uint8Array): Pr
   const head = await readSourceModel(Uint8Array.from(read(CREATURE_BODY_INPUTS.head)));
   head.gltf.scene.updateMatrixWorld(true);
   const meshes: THREE.Mesh[] = [];
-  head.gltf.scene.traverse(node => { if (node instanceof THREE.Mesh) meshes.push(node); });
+  const isMesh = (node: THREE.Object3D): node is THREE.Mesh => node instanceof THREE.Mesh;
+  head.gltf.scene.traverse(node => { if (isMesh(node)) meshes.push(node); });
   const mesh = meshes[0];
   if (mesh === undefined || meshes.length !== 1) throw new Error(`${CREATURE_BODY_INPUTS.head} must hold one mesh`);
   const captain = await readSourceModel(Uint8Array.from(read(CREATURE_BODY_INPUTS.captain)));

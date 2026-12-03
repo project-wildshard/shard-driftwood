@@ -40,43 +40,43 @@ export function driftwoodFixedSource(aoBytes: Uint8Array): {
   geometries.set('captain-hat', captainHatGeometry());
   geometries.set('sailcloth-cape', sailclothCapeGeometry());
   for (const [part, geometry] of Object.entries(boatGeometry())) geometries.set(`boat-${part}`, geometry);
-  const chime = chimeGeometry(); geometries.set('sea-glass-chime', chime.geometry); rows['chimeSlots'] = chime.ranges;
+  const chime = chimeGeometry(); geometries.set('sea-glass-chime', chime.geometry); rows.chimeSlots = chime.ranges;
   const plaques = plaquesGeometry(TROPHY_LAYOUT.gap), drop = plaquesGeometry(0);
   geometries.set('trophy-plaques', plaques.geometry); geometries.set('trophy-drop', drop.geometry);
-  const { ranges, boards, empty, full } = plaques; rows['trophySlots'] = { ranges, boards, empty, full };
+  const { ranges, boards, empty, full } = plaques; rows.trophySlots = { ranges, boards, empty, full };
   geometries.set('trade-counter', counterGeometry());
   const cover = coverGeometry();
   for (const [name, geometry] of Object.entries(cover.geometry)) geometries.set(`cover-${name}`, geometry);
-  rows['coverLook'] = cover.look;
+  rows.coverLook = cover.look;
   const cove = originalCove(aoBytes);
   for (const [name, geometry] of Object.entries(cove.geometry)) {
     const id = `cove-${name}`; geometries.set(id, geometry); world.set(id, new Matrix4());
   }
-  rows['coveBake'] = cove.metadata;
-  const trail = originalTrailside(); geometries.set('trailside', trail.geometry); world.set('trailside', new Matrix4()); rows['trailsideBake'] = trail.metadata;
+  rows.coveBake = cove.metadata;
+  const trail = originalTrailside(); geometries.set('trailside', trail.geometry); world.set('trailside', new Matrix4()); rows.trailsideBake = trail.metadata;
   const hut = originalHut(aoBytes), h = hut.layout.origin;
   geometries.set('hut-kit', hut.kit); geometries.set('hut-flames', hut.flames);
   for (const id of ['hut-kit', 'hut-flames']) world.set(id, new Matrix4().makeTranslation(h.x, h.y, h.z));
-  rows['hutBake'] = hut.layout;
+  rows.hutBake = hut.layout;
   const tower = originalLookout(aoBytes), t = tower.layout.origin;
-  geometries.set('lookout', tower.geometry); world.set('lookout', new Matrix4().makeTranslation(t.x, t.y, t.z)); rows['lookoutBake'] = tower.layout;
+  geometries.set('lookout', tower.geometry); world.set('lookout', new Matrix4().makeTranslation(t.x, t.y, t.z)); rows.lookoutBake = tower.layout;
   const wreck = originalWreck(aoBytes);
   for (const [part, geometry] of Object.entries(wreck.world.geometry)) {
     const id = `wreck-${part}`; geometries.set(id, geometry); world.set(id, new Matrix4());
   }
   geometries.set('shipwreck-kit', wreck.specimen.geometry); geometries.set('shipwreck-glow', wreck.specimen.glow);
-  rows['wreckBake'] = wreck.world.rows;
+  rows.wreckBake = wreck.world.rows;
   const shrine=originalShrine(aoBytes),o=shrine.world.rows.origin;
   for(const [part,geometry] of Object.entries(shrine.world.geometry)){
     const id=`shrine-${part}`;geometries.set(id,geometry);world.set(id,new Matrix4().makeTranslation(o.x,o.y,o.z));
   }
   for(const [part,geometry] of Object.entries(shrine.specimen.geometry))geometries.set(`shrine-specimen-${part}`,geometry);
-  rows['shrineBake']={world:shrine.world.rows,specimen:shrine.specimen.rows};
-  rows['bridgeBake']=originalBridgeFacts();
+  rows.shrineBake={world:shrine.world.rows,specimen:shrine.specimen.rows};
+  rows.bridgeBake=originalBridgeFacts();
   const logs = originalDuneLogs(aoBytes);
   clipIslandDressing(logs.geometry, retainedIslandRuns(logs.geometry, (x, z) => !inArea(x, z)));
   geometries.set('cover-driftwood', logs.geometry);
-  rows['duneLogsBake'] = logs.catalogue;
+  rows.duneLogsBake = logs.catalogue;
   const posts = originalBridgePosts();
   geometries.set('bridge-posts', posts.world); geometries.set('bridge-specimen-posts', posts.specimen);
   // the toon cascade's three draws (generators/cascade.ts), last so the earlier templates keep their keys

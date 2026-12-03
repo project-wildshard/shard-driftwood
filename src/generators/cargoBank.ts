@@ -22,12 +22,12 @@ function fixedSources(fixed: ReadonlyMap<string, Uint8Array>): ReadonlyMap<strin
   const bytes = fixed.get('data/fixedBlobs.generated.json');
   if (bytes === undefined) throw new Error('Missing owned fixed blob rows');
   const rows: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
-  const blobs = isRecord(rows) ? rows['blobs'] : undefined;
+  const blobs = isRecord(rows) ? rows.blobs : undefined;
   if (!Array.isArray(blobs)) throw new Error('Invalid owned fixed blob rows');
   const sources = new Map<string, string>();
   for (const row of blobs as readonly unknown[]) {
-    if (!isRecord(row) || typeof row['name'] !== 'string' || typeof row['source'] !== 'string') throw new Error('Invalid owned fixed blob row');
-    sources.set(row['name'], row['source']);
+    if (!isRecord(row) || typeof row.name !== 'string' || typeof row.source !== 'string') throw new Error('Invalid owned fixed blob row');
+    sources.set(row.name, row.source);
   }
   return sources;
 }
@@ -52,9 +52,9 @@ export async function driftwoodCargoBank(fixed: ReadonlyMap<string, Uint8Array>,
   try {
     for (const model of models) for (const choice of model.choices) {
       const p: Readonly<Record<string, unknown>> = choice.params;
-      const kind = model.key === 'barrel' ? p['lying'] === true ? 'barrel-lying' : 'barrel'
-        : model.key === 'crate' ? p['broken'] === true ? 'crate-broken' : 'crate' : 'coil';
-      const scale = model.key === 'crate' ? Number(p['size']) / (p['broken'] === true ? 0.7 : 0.8) : model.key === 'ropeCoil' ? Number(p['r']) / 0.3 : 1;
+      const kind = model.key === 'barrel' ? p.lying === true ? 'barrel-lying' : 'barrel'
+        : model.key === 'crate' ? p.broken === true ? 'crate-broken' : 'crate' : 'coil';
+      const scale = model.key === 'crate' ? Number(p.size) / (p.broken === true ? 0.7 : 0.8) : model.key === 'ropeCoil' ? Number(p.r) / 0.3 : 1;
       const name = `models/fixed/cargo-${kind}.glb`, source = sources.get(name), bytes = source === undefined ? undefined : fixed.get(source);
       if (bytes === undefined || !Number.isFinite(scale) || scale <= 0) throw new Error('Missing authored cargo source');
       let template = templates.get(name);

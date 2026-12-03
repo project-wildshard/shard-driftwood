@@ -540,7 +540,7 @@ export class ShipwreckBuilder {
       kit.add(new THREE.TorusGeometry(0.08, 0.02, 3, 6, Math.PI * 1.3).translate(x + 0.02, 2.02, rackZ - 0.5), C.iron, { matrix: mf });
       const p = lantern(fm(x + 0.75, 1.98, rackZ + 0.1), BEAM_Y - 1.98 - 0.42); // E296: hung over head height (it was at eye height over the stair foot)
       lamps.push({ x: p.x, y: p.y, z: p.z, color: '#ffbb66', range: 5.5, intensity: 1.35 });
-      this.anchors['swordRack'] = this.anchor(x + 0.3, rackZ, Math.PI / 2);
+      this.anchors.swordRack = this.anchor(x + 0.3, rackZ, Math.PI / 2);
     }
     // the net hung from a deck beam, spilling onto the floor to starboard; rope coils
     {
@@ -573,11 +573,11 @@ export class ShipwreckBuilder {
       for (const dz of [-0.62, 0.62]) kit.add(beam(a.clone().setZ(bzC + dz).setY(-0.1), b.clone().setZ(bzC + dz).setY(gy - 0.1), 0.12, 0.1), C.rib, { matrix: mf });
       this.rampLen = RAMP; this.rampX0 = swB; this.rampGround = gy;
     }
-    this.anchors['holdDoor'] = this.anchor(swB - 0.05, bzC, Math.PI / 2);
-    this.anchors['holdFloor'] = this.anchor(0, 0.4, 0);
-    this.anchors['leverA'] = this.anchor(-this.floorHalf(3.5)[0] + 0.45, 3.5, Math.PI / 2);
-    this.anchors['leverB'] = this.anchor(this.floorHalf(3.7)[1] - 0.45, 3.7, -Math.PI / 2);
-    this.anchors['strongbox'] = this.anchor(0, 4.55, Math.PI);
+    this.anchors.holdDoor = this.anchor(swB - 0.05, bzC, Math.PI / 2);
+    this.anchors.holdFloor = this.anchor(0, 0.4, 0);
+    this.anchors.leverA = this.anchor(-this.floorHalf(3.5)[0] + 0.45, 3.5, Math.PI / 2);
+    this.anchors.leverB = this.anchor(this.floorHalf(3.7)[1] - 0.45, 3.7, -Math.PI / 2);
+    this.anchors.strongbox = this.anchor(0, 4.55, Math.PI);
 
     // ── around the wreck: the world's (src/shards/driftwood-isle/world/Wreck.ts) — its piles, strays, reef rocks and flotsam, in the same kit ──
     around?.({ kit, rng, sea, colliders: this.colliders, cs: this.cs, sn: this.sn, floorY: this.floorY });

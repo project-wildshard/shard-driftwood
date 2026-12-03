@@ -282,10 +282,10 @@ class HutBuilder {
     // ── anchors ──
     const A = (lx: number, lz: number, y: number, yaw: number): HutAnchor => { const [x, z] = this.toWorld(lx, lz); return { x, y, z, yaw: this.spec.rot + yaw }; };
     const [nx, nz] = this.toWorld(2.4, -8.2);
-    this.anchors['npc'] = A(2.4, -8.2, this.ground(nx, nz), Math.PI + 0.35);
-    this.anchors['hutChest'] = A(0.9, D / 2 - 0.55, fy, Math.PI);
-    this.anchors['door'] = A(0, -D / 2, fy, Math.PI);
-    this.anchors['porch'] = A(0, -D / 2 - 1.1, fy, Math.PI);
+    this.anchors.npc = A(2.4, -8.2, this.ground(nx, nz), Math.PI + 0.35);
+    this.anchors.hutChest = A(0.9, D / 2 - 0.55, fy, Math.PI);
+    this.anchors.door = A(0, -D / 2, fy, Math.PI);
+    this.anchors.porch = A(0, -D / 2 - 1.1, fy, Math.PI);
 
     // ── into own space: the site's origin subtracted from everything built where it stands ──
     const o = this.o;

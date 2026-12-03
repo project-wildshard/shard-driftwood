@@ -23,7 +23,7 @@ const pool = physics.captain.pool, ground = driftwoodGroundSampler();
 const captain = { ...ENEMY_SPECIES_METADATA.captain, brain: CAPTAIN_BRAIN, body: CAPTAIN_BODY };
 const program = { species: [Object.assign(bakeSpecies(captain, captain.id), { brain: CAPTAIN_BRAIN, body: CAPTAIN_BODY })], strikes: DRIFTWOOD_ENEMY_STRIKES };
 /** His species, its plain strikes and his decision binding, from the species program (OF11). */
-export const CAPTAIN_ROWS: ConvertedSpecies = speciesProgramToRows(program as Parameters<typeof speciesProgramToRows>[0],
+export const CAPTAIN_ROWS: ConvertedSpecies = speciesProgramToRows(program,
   new Map([['captain', { look: CAPTAIN_LOOK, dims: physics.captain.spec.dims }]]));
 const converted = CAPTAIN_ROWS.species[0];
 if (converted === undefined) throw new Error('Missing declared Captain species');
@@ -31,7 +31,7 @@ if (converted === undefined) throw new Error('Missing declared Captain species')
 const { capsuleAxis: _axis, ...dims } = converted.dims as typeof converted.dims & { capsuleAxis?: string };
 // his blows are his decision row's (`actors/strikes`, by id), so his row names no abilities and adds no plain strikes; his
 // body draws his `platform.skin` look (rows/creatureSkins.ts, OF27d)
-const species = { ...converted, dims } as typeof converted;
+const species = { ...converted, dims };
 /** His species row. */
 export const CAPTAIN_SPECIES: typeof species = species;
 

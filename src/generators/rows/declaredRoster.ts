@@ -89,7 +89,7 @@ function perchBody(returnProgram: DriftwoodGuestRows['returnProgram']): PerchBod
   return { id: PERCH_BODY, sites: perches.map((at, index) => {
     const base = perchBases[index]; if (base === undefined) throw new Error('Missing perch base');
     return { at: [at.x, at.y, at.z], base: [base.x, base.y, base.z] };
-  }), program: returnProgram as unknown as PerchBody['program'],
+  }), program: returnProgram,
   // the perch policy names the species row its bodies are (the island's said `monkey`, its kind)
   policy: { ...mixedPopulation.perch, kind: speciesOf('monkey').id } as unknown as PerchBody['policy'],
   projectile: { strike: mixedPopulation.volley.strike, launch: launch as PerchBody['projectile']['launch'], pool: keeper.volley as unknown as PerchBody['projectile']['pool'] } };

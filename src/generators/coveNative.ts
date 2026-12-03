@@ -26,13 +26,13 @@ export function coveNative(spec:CoveSpec,heightAt:(x:number,z:number)=>number): 
       const [x, z] = W(lx, lz);
       return { x, z, y: floor && lz >= -0.3 && lz <= cave.depth ? coveFloorAt(lz) : heightAt(x, z), yaw: cave.yaw + yaw };
     };
-    anchors['caveFloor'] = anchor(0, 2.8, Math.PI);
-    anchors['gate'] = anchor(0, PASS.z0 + 0.25, Math.PI);
-    anchors['alcove'] = anchor(0, 7.9, Math.PI);
-    anchors['plateA'] = anchor(-2.9, -4.6, 0, false);
-    anchors['plateB'] = anchor(2.9, -4.6, 0, false);
+    anchors.caveFloor = anchor(0, 2.8, Math.PI);
+    anchors.gate = anchor(0, PASS.z0 + 0.25, Math.PI);
+    anchors.alcove = anchor(0, 7.9, Math.PI);
+    anchors.plateA = anchor(-2.9, -4.6, 0, false);
+    anchors.plateB = anchor(2.9, -4.6, 0, false);
     // the barrel that washed up by the wreck's bow, ~8 m from the plates
-    anchors['barrelStart'] = { x: 147.5, y: heightAt(147.5, 3.5), z: 3.5, yaw: 0 };
+    anchors.barrelStart = { x: 147.5, y: heightAt(147.5, 3.5), z: 3.5, yaw: 0 };
   const descs=(():ColliderDesc[]=>{
     const c = spec.cave, out: ColliderDesc[] = colliders.map((b) => boxDesc(b, 'rock'));
     const slab = (hw: number, lz0: number, lz1: number, top: number, bottom: number): ColliderDesc => {
