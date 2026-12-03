@@ -1,7 +1,7 @@
 # S1 byte-preserving lint debt
 
-**Status:** in progress (2026-11-08): both real arm-baker counts
-remain; a defining SDK arm-rig API is required.
+> **State:** in progress (2026-11-08): both real arm-baker counts
+> remain; a defining SDK arm-rig API is required.
 
 Baseline: 9dd8f13f85fe7397c339f3e5254eafcce1744573.
 The zero-allowance AST census confirms one shard-game-imports and

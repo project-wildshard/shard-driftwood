@@ -41,6 +41,6 @@ The predicted peak is over the 1.5 GB refusal line and the estimate
 
 ## Rows
 
-| Row | Work | Done when |
-| --- | --- | --- |
-| DM1 | Cut the shipped extras and the load transient. Drop the `compare-*` images if nothing in play shows them; keep `hibiscus-desktop.glb` off the phone tier; halve the 18.7 MB AO lightmap on phones; renew the 284 MB native reading on epoch 2 (MG5) after the cut. | `wildshard memory` on the prepared product predicts at most 1,000 MB (loading renderer x2.0) and the epoch-2 worst loading is at most 1,000 MB. Record shard and engine SHAs. Then lower the CI ratchet (MG11) to the new peak + 10%. |
+| Row | Work | Done when | State |
+|---|---|---|---|
+| DM1 | Cut the shipped extras and the load transient. Drop the `compare-*` images if nothing in play shows them; keep `hibiscus-desktop.glb` off the phone tier; halve the 18.7 MB AO lightmap on phones; renew the 284 MB native reading on epoch 2 (MG5) after the cut. | `wildshard memory` on the prepared product predicts at most 1,000 MB (loading renderer x2.0) and the epoch-2 worst loading is at most 1,000 MB. Record shard and engine SHAs. Then lower the CI ratchet (MG11) to the new peak + 10%. | open |
