@@ -30,3 +30,16 @@ the cutover (no release here; the shard ships with H19).
 - Proof: engine's script-parity (H23) and script-abi-census on the
   local pin: Driftwood's census is empty but for the decision rows,
   which move to 2.0 with sdk 0.9.18 (their scenario harness).
+
+## Later: the barrel and captain decisions move to ABI v2
+
+- sdk 0.9.18 (its disk scenario harness admits a '2.0' decision row).
+- `driftwood.barrels` and `driftwood.captain.decision` are '2.0' rows;
+  their AssemblyScript is unchanged. The barrel golden fixture
+  (`test/fixtures/species-barrel-author-original.json`) carries the new
+  row and is rebound in `test/ci21-wire-ports.json` with that note.
+- `test/script-abi.test.ts` (R2-09) admits each source under '1.0' and
+  '2.0'.
+- Proof: engine script-parity (H23) and script-abi-census on a local
+  pin; driftwood-isle's census is empty. Vitest and the CI node tests
+  (journeys, cook-play, director-v2) pass.

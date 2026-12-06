@@ -40,11 +40,11 @@
     "@gltf-transform/core": "4.5.0",
     "@gltf-transform/extensions": "4.5.0",
     "@gltf-transform/functions": "4.5.0",
-    "@wildshard/cli": "0.9.17",
-    "@wildshard/dev": "0.9.17",
+    "@wildshard/cli": "0.9.18",
+    "@wildshard/dev": "0.9.18",
     "@wildshard/format": "npm:@wildshard/shard-format@0.86.0",
-    "@wildshard/kit": "0.9.17",
-    "@wildshard/sdk": "0.9.17",
+    "@wildshard/kit": "0.9.18",
+    "@wildshard/sdk": "0.9.18",
     "meshoptimizer": "1.2.0",
     "three": "0.186.0",
     "valibot": "1.5.0",
@@ -160,7 +160,7 @@
   },
   "binDependenciesInstaller": "pnpm",
   "wildshard": {
-    "migrated": "0.9.17"
+    "migrated": "0.9.18"
   },
   "binDependenciesProjectSettings": false
 }

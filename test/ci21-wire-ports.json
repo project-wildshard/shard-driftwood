@@ -14,7 +14,10 @@
         "decision"
       ],
       "fixturePath": "test/fixtures/species-barrel-author-original.json",
-      "fixtureBlob": "62009c0307777eddf73066575f68f7730e03d67a"
+      "fixtureBlob": "1969581deb949e7bdff4004ffe979cf47700d336",
+      "caseAdaptations": [
+        "WASM-HOST H13: the barrel decision row is abi '2.0', so the golden fixture's declared row (and its module hash) moves with it; the cases and assertions are unchanged (opus-wasm-core, 2026-12-06)."
+      ]
     }
   ]
 }
