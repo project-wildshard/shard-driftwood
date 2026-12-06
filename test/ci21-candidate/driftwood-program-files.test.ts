@@ -6,16 +6,20 @@ import {ReturnProgram} from '@wildshard/sdk/internal/engine/game/population/retu
 import {hashImmutableBytes} from '@wildshard/sdk/immutable';
 import {admitScriptContract} from '@wildshard/format/scriptContract';
 import {SCRIPT_V2_REVISIONS} from '@wildshard/format/scriptAdmissionV2';
-import {driftwoodReturnBytes,lendDriftwoodReturns} from '../fixtures/driftwood-return-modules';
+import {driftwoodReturnBytes,driftwoodReturnWitness,lendDriftwoodReturns} from '../fixtures/driftwood-return-modules';
+import {returnModuleOptions} from '../../src/generators/returnProgram';
 
 const compiled=v.strictObject({source:v.string(),bytes:v.pipe(v.number(),v.safeInteger(),v.minValue(1)),hash:v.pipe(v.string(),v.regex(/^[a-f0-9]{64}$/u))});
 test('both raw files preserve the complete original contracts and admitted executable bytes',()=>{
-  const returns=v.parse(v.strictObject({script:v.unknown(),bytes:v.literal(''),compiled}),DRIFTWOOD_GUEST_ROWS.returns);
+  const returns=v.parse(v.strictObject({script:v.unknown(),bytes:v.literal(''),v2:v.unknown(),compiled,witness:compiled}),DRIFTWOOD_GUEST_ROWS.returns);
   const bridge=v.parse(v.strictObject({lane:v.literal('view'),pages:v.literal(1),ioBytes:v.literal(4096),bytes:v.literal(''),compiled}),DRIFTWOOD_GUEST_ROWS.bridge);
   const view=driftwoodGuestFile(bridge.compiled.source);
   expect(driftwoodReturnBytes.byteLength).toBe(returns.compiled.bytes);expect(hashImmutableBytes(driftwoodReturnBytes)).toBe(returns.compiled.hash);
   expect(view.byteLength).toBe(bridge.compiled.bytes);expect(hashImmutableBytes(view)).toBe(bridge.compiled.hash);
-  expect(()=>admitScriptContract(driftwoodReturnBytes,{abi:1,pages:1})).not.toThrow();
+  expect(driftwoodReturnWitness.byteLength).toBe(returns.witness.bytes);expect(hashImmutableBytes(driftwoodReturnWitness)).toBe(returns.witness.hash);
+  // WASM-HOST H13: the projection admits as ABI 2's project lane; its ABI-1 witness still admits as it always did
+  expect(()=>admitScriptContract(driftwoodReturnWitness,{abi:1,pages:1})).not.toThrow();
+  expect(()=>admitScriptContract(driftwoodReturnBytes,returnModuleOptions(RETURN_PROGRAM).script)).not.toThrow();
   expect(()=>admitScriptContract(view,{abi:2,lane:'view',pages:1,ioBytes:4096,compilerRevision:SCRIPT_V2_REVISIONS.compiler,admissionRevision:SCRIPT_V2_REVISIONS.admission})).not.toThrow();
 });
 

@@ -11,10 +11,10 @@ Run from the repo root.
 - `pnpm check`: typecheck + lint + format:check + unit tests + asks. The pre-push hook runs it.
 - `pnpm test`: `pnpm test:kit` (repo-kit's tests in `src/test/.kit/`, the
   `.githooks/` suite and the agent hook tests) and `pnpm test:shards` (vitest).
-- `node --test test/ci/director-shadow.test.mjs`: compile real shipping
-  and shadow director AS, compare actual admitted event streams and
-  restored continuations across captain/reward boundaries and 1,200
-  ticks. CI only, outside hooks; no shadow module is shipped.
+- `node --test test/ci/director-v2.test.mjs`: compile the finale
+  director on ABI v2's numeric frame, check it is the declared module,
+  and play the finale's four beats through the real DirectorLane across
+  a snapshot and restore. CI only, outside hooks.
 - `pnpm fix` / `pnpm format`: the hooks only check; these fix. The shard
   source is outside format (`.prettierignore`): it was never formatted.
 - `pnpm dev` / `pnpm build`: `wildshard dev src` / `wildshard build src`.

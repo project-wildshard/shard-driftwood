@@ -1,0 +1,32 @@
+# The returns and the finale director move to ABI v2 (WASM-HOST H13)
+
+opus-wasm-core's share of H13: every Driftwood script on v2, ready for
+the cutover (no release here; the shard ships with H19).
+
+- sdk 0.9.17 (the injected `compileReturnProjection` and
+  `compileNumericScript`).
+- The returns (`behaviour/returns.as`) compile as a v2 projection, as
+  shard-nalati's kokpar and weather do. The ABI-1 row and module stay
+  only as the witness the v2 module names (`returns-witness.bin`).
+  `actors/return-scripts` lists the projection alone
+  (`driftwood.returns.projection`), and every written program
+  (`sim/returns.json`, `poses/monkey.json`, the perch body) carries
+  `v2`. The v2 miss round asks ground heights speculatively, so the
+  returns-author dry place takes a few more ground samples.
+- The finale director (`behaviour/director.as`) is the numeric frame
+  port the engine already proves against the v0 build
+  (`test/fixtures/numeric-ports/director.v2.as`, script-director-v2):
+  its globals are state slots. Its contract rides in `sim/modules`;
+  `data/director.json` and `finaleStages.json` name the new hash. The
+  unwired shadow (`directorV2.as`, `director-shadow.test.mjs`) is gone;
+  `test/ci/director-v2.test.mjs` plays the finale beats through the
+  real DirectorLane across a restore.
+- Guards copied from shard-nalati: `test/projection-layouts.test.ts`
+  (each projection lays out inside its pages) and
+  `test/return-programs-v2.test.ts` (each written program carries v2;
+  the rows refuse metadata without it).
+- The CI21 program-files case lends the witness and the projection;
+  its binding is rebound with a case note.
+- Proof: engine's script-parity (H23) and script-abi-census on the
+  local pin: Driftwood's census is empty but for the decision rows,
+  which move to 2.0 with sdk 0.9.18 (their scenario harness).

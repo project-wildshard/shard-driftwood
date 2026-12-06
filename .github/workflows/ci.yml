@@ -129,8 +129,8 @@ jobs:
         run: node --import @wildshard/sdk/headless/scripts/sim-node-loader.mjs --test test/ci/channel-values.test.mjs
       - name: Native floor byte and value preservation
         run: node --import @wildshard/sdk/headless/scripts/sim-node-loader.mjs --test test/ci/native-floor.test.mjs
-      - name: Prove real shipping and shadow director parity
-        run: node --test test/ci/director-shadow.test.mjs
+      - name: Run the finale director on ABI v2
+        run: node --test test/ci/director-v2.test.mjs
       - name: Execute every preserved authored script port
         run: node --test test/ci/script-ports.test.mjs
       - name: Execute the actual return guest and saved RNG laws

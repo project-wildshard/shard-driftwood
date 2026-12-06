@@ -37,8 +37,9 @@ import { driftwoodMoverOwners } from './moverOwners';
 import { driftwoodKitFigureCards } from './kitFigureCards';
 import { QUEST_SERVICES } from './questServiceEffects';
 import { TOON_LOOK } from './toonPresentation';
-import { RETURN_WASM_OPTIONS } from './returnProgram';
-import { driftwoodGuestFiles, driftwoodGuestRows, type DriftwoodGuestRows } from './guestPrograms';
+import { returnModuleOptions, returnProjectionRow } from './returnProgram';
+import { DRIFTWOOD_DIRECTOR_PAGES, driftwoodGuestFiles, driftwoodGuestRows, type DriftwoodGuestRows } from './guestPrograms';
+import { numericContract } from '@wildshard/format/numericFrameV2';
 import ecology from '../data/ecology.json' with { type: 'json' };
 import { DECLARED_SEA } from './sea';
 import { siteCatalogue } from './siteCatalogue';
@@ -73,7 +74,7 @@ import { captureDriftwoodMovers } from './movers';
 
 import { emitPlatformSections, type PlatformSectionName as PlatformDataSectionName } from '@wildshard/sdk/platformSections';
 import {FixedGeometryGroupsSchema} from './sections';
-import { emitNamedBlobs, nameBlob as nameGuestBlob, type ServerBlob } from '@wildshard/sdk/blobs';
+import { emitNamedBlobs, nameBlob as nameGuestBlob, type NamedBlob, type ServerBlob } from '@wildshard/sdk/blobs';
 import { driftwoodQuestServer, driftwoodServerFiles, driftwoodServerWorld } from './nativeServer';
 import { encodeCanonicalJson } from '@wildshard/format/immutable';
 import { DRIFTWOOD_FEAT_COUNTERS } from './questInventory';
@@ -131,7 +132,8 @@ const placements = emitNamedBlobs([nameBlob('actors/page-life.json', 'json', new
 function questComposition(layouts: DriftwoodFixedLayouts) {
   return nameBlob('quests/page-composition.json', 'json', new TextEncoder().encode(encodeCanonicalJson(questPageCompositionRows({ ...pageComposition, frames: questFrames, events: questEvents, deaths: questDeaths.page, entryResources: { world: driftwoodQuestWorld(layouts), figures: driftwoodQuestFigures(), continuation: driftwoodQuestContinuation() } }))));
 }
-function returnComposition(guests: DriftwoodGuestRows) {
+/** The JSON files that write the return program (WASM-HOST H13: each carries its v2 projection). */
+export function returnComposition(guests: DriftwoodGuestRows): NamedBlob[] {
   return [nameBlob('sim/returns.json', 'json', new TextEncoder().encode(encodeCanonicalJson({ ...ecology, program: guests.returnProgram, water: DECLARED_SEA.level, fixed: ['sailor'], step: 'shard.driftwood-isle.installEcology' }))),
     nameBlob('poses/monkey.json', 'json', new TextEncoder().encode(encodeCanonicalJson({ clips: monkeyClips, program: guests.returnProgram, perch: mixedPopulation.perch })))];
 }
@@ -139,15 +141,20 @@ function directorComposition(guests: DriftwoodGuestRows) {
   return nameBlob('directors/main.json', 'json', new TextEncoder().encode(encodeCanonicalJson({ declaration: directorData, module: { module: guests.director.module, bytes: '', file: 'behaviour/director.wasm' }, stages: directorStages, bindings: null, seed: 357 })));
 }
 function guestModuleFiles(files: ReadonlyMap<string, Uint8Array>, guests: DriftwoodGuestRows) {
-  const returns = files.get(guests.returns.compiled.source), bridge = files.get(guests.bridge.compiled.source), director = files.get(`assets/${guests.director.module}`);
-  if (returns === undefined || bridge === undefined || director === undefined) throw new Error('Missing owned guest executable');
-  return emitNamedBlobs([nameGuestBlob('behaviour/driftwood.returns.wasm', 'wasm', returns, { ...RETURN_WASM_OPTIONS, script: { ...RETURN_WASM_OPTIONS.script, pages: guests.returnProgram.script.pages } }),
+  const returns = files.get(guests.returns.compiled.source), witness = files.get(guests.returns.witness.source), bridge = files.get(guests.bridge.compiled.source), director = files.get(`assets/${guests.director.module}`);
+  if (returns === undefined || witness === undefined || bridge === undefined || director === undefined) throw new Error('Missing owned guest executable');
+  return emitNamedBlobs([nameGuestBlob('behaviour/driftwood.returns.wasm', 'wasm', returns, returnModuleOptions(guests.returnProgram)),
+    nameGuestBlob(guests.returns.witness.source, 'bin', witness, { critical: true }),
     nameGuestBlob('views/bridge-sway.wasm', 'wasm', bridge, { critical: true, script: BRIDGE_SWAY_SCRIPT }),
-    nameGuestBlob('behaviour/director.wasm', 'wasm', director, { script: { abi: 0 } })]);
+    nameGuestBlob('behaviour/director.wasm', 'wasm', director, { script: numericContract(DRIFTWOOD_DIRECTOR_PAGES) })]);
+}
+/** WASM-HOST H13: the finale director's ABI v2 numeric contract, declared in `sim/modules` as pastel-plain's behaviour is. */
+function directorModuleRow(hash: string) {
+  return { id: 'driftwood.finale', module: `blobs/wasm/${hash}.wasm`, side: 'sim' as const, ...numericContract(DRIFTWOOD_DIRECTOR_PAGES) };
 }
 /** The platform sections in their declared order; `world/scenes` joins once the scene banks are built (prepareOutput). */
 function platformRows(scenes: ReturnType<typeof worldScenes> | undefined, layouts?: DriftwoodFixedLayouts, facts?: DriftwoodIslandFacts, guests?: DriftwoodGuestRows): Map<PlatformDataSectionName, unknown> {
-  return new Map<PlatformDataSectionName, unknown>([...DRIFTWOOD_CLIENT_SECTIONS.map(({name,value}) => [name,value] as const), ['explore/catalogue', EXPLORER_CATALOGUE], ['held/melee', swords], ['server/quest', driftwoodQuestServer()], ['server/world', driftwoodServerWorld()], ['look/toon', TOON_LOOK], ...(guests === undefined ? [] : [['view/modules', [{ id: 'driftwood.bridge-sway', module: `blobs/wasm/${guests.bridge.compiled.hash}.wasm`, side: 'view', ...BRIDGE_SWAY_SCRIPT }]] as const]), ['client/plan', { ...clientPlan, features: [...driftwoodCatalogueFeatures(clientPlan.features), ...(layouts === undefined ? [] : [{kind:'world.assembly',library:'driftwood.island',catalogue:'models/world-scenes.json',farStandIn:true,rows:driftwoodWorldStages(layouts)}]), { kind: 'world.updates', rows: driftwoodWorldUpdates() }, { kind: 'view.program', id: 'bridge-sway', rows: driftwoodBridgeSway(), module: 'views/bridge-sway.wasm' }, { kind: 'world.movers', ...driftwoodMoverOwners() }, ...(facts === undefined ? [] : [{ kind: 'world.baked', rows: [driftwoodBakedCove(facts)] }]), ...(layouts === undefined ? [] : [{ kind: 'world.water', rows: [driftwoodOceanWaterRow(layouts)] }]), { kind: 'world.sets', rows: placeSetRows() }] }], ...(scenes === undefined ? [] : [['world/scenes', scenes] as const]), ...(layouts === undefined ? [] : [['held/arms', driftwoodHeldArms(layouts.wreck)] as const]), ['ui/strings', strings], ['ui/completion', completionRows()], ...(guests === undefined ? [] : [['actors/return-scripts', [guests.returnProgram.script]] as const]), ['sim/scripts', [...CAPTAIN_DECISION, ...BARREL_DECISION]], ['sim/bodies', BARREL_BODIES], ['actors/moves', CAPTAIN_MOVES], ['actors/strikes', CAPTAIN_STRIKES], ['world/targets',CAPTAIN_TARGETS]]);
+  return new Map<PlatformDataSectionName, unknown>([...DRIFTWOOD_CLIENT_SECTIONS.map(({name,value}) => [name,value] as const), ['explore/catalogue', EXPLORER_CATALOGUE], ['held/melee', swords], ['server/quest', driftwoodQuestServer()], ['server/world', driftwoodServerWorld()], ['look/toon', TOON_LOOK], ...(guests === undefined ? [] : [['view/modules', [{ id: 'driftwood.bridge-sway', module: `blobs/wasm/${guests.bridge.compiled.hash}.wasm`, side: 'view', ...BRIDGE_SWAY_SCRIPT }]] as const]), ['client/plan', { ...clientPlan, features: [...driftwoodCatalogueFeatures(clientPlan.features), ...(layouts === undefined ? [] : [{kind:'world.assembly',library:'driftwood.island',catalogue:'models/world-scenes.json',farStandIn:true,rows:driftwoodWorldStages(layouts)}]), { kind: 'world.updates', rows: driftwoodWorldUpdates() }, { kind: 'view.program', id: 'bridge-sway', rows: driftwoodBridgeSway(), module: 'views/bridge-sway.wasm' }, { kind: 'world.movers', ...driftwoodMoverOwners() }, ...(facts === undefined ? [] : [{ kind: 'world.baked', rows: [driftwoodBakedCove(facts)] }]), ...(layouts === undefined ? [] : [{ kind: 'world.water', rows: [driftwoodOceanWaterRow(layouts)] }]), { kind: 'world.sets', rows: placeSetRows() }] }], ...(scenes === undefined ? [] : [['world/scenes', scenes] as const]), ...(layouts === undefined ? [] : [['held/arms', driftwoodHeldArms(layouts.wreck)] as const]), ['ui/strings', strings], ['ui/completion', completionRows()], ...(guests === undefined ? [] : [['actors/return-scripts', [returnProjectionRow(guests.returnProgram)]] as const, ['sim/modules', [directorModuleRow(guests.director.module)]] as const]), ['sim/scripts', [...CAPTAIN_DECISION, ...BARREL_DECISION]], ['sim/bodies', BARREL_BODIES], ['actors/moves', CAPTAIN_MOVES], ['actors/strikes', CAPTAIN_STRIKES], ['world/targets',CAPTAIN_TARGETS]]);
 }
 export const output: { blobs: ({ name: string; kind: string; source: string; } | { name: string; kind: "wasm"; source: string; options: { script: { abi: 0; }; }; })[]; platform: ReturnType<typeof emitPlatformSections>; namedFiles: readonly { path: string; kind: "audio" | "glb" | "ktx2" | "json" | "wasm" | "image" | "tile" | "bin"; name?: string; commons?: true; jsonSchema?: Record<string, unknown>; critical: boolean; hash: string; compressed: number; decoded: number; gpu: number; triangles: number; draws: number; dependencies: ReturnType<typeof emitNamedBlobs>["files"][number]["dependencies"]; }[]; assets: ReadonlyMap<string, Uint8Array>; } = { ...DRIFTWOOD_OUTPUT, blobs: [...DRIFTWOOD_OUTPUT.blobs, ...driftwoodPhysicsSources()], platform: emitPlatformSections(platformRows(undefined)), namedFiles: placements.files, assets: placements.assets };
 
@@ -174,7 +181,7 @@ export function driftwoodCatalogueFiles(banks: DriftwoodSceneBanks): ReturnType<
 
 /** Prototype geometry and the cove's and sea's page files (I8) belong to the owned-byte cache, never a generated asset
  *  under src. */
-export async function prepareOutput(ctx: Pick<ProjectGenerationContext, 'cached' | 'inputFiles' | 'compileScript' | 'compileScriptV2' | 'compileDecisionRows'>): Promise<typeof output & { late: { hash: string }[]; server: ServerBlob[] }> {
+export async function prepareOutput(ctx: Pick<ProjectGenerationContext, 'cached' | 'inputFiles' | 'compileNumericScript' | 'compileScriptV2' | 'compileDecisionRows' | 'compileReturnProjection'>): Promise<typeof output & { late: { hash: string }[]; server: ServerBlob[] }> {
   const banks = await driftwoodSceneBanksCached(ctx), bankFiles = await driftwoodSceneBankOutput(banks), foliageFiles = await driftwoodFoliageSceneOutput(ctx);
   const guestFiles = await driftwoodGuestFiles(ctx), guests = driftwoodGuestRows(guestFiles), guestModules = guestModuleFiles(guestFiles, guests);
   const floor = emitNamedBlobs([driftwoodPhysicsFloor()]);

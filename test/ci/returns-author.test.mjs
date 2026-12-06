@@ -5,9 +5,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const { compileDecisionScripts } = await import('@wildshard/sdk/buildDecisionScripts');
-const { compileScript } = await import('@wildshard/sdk/compileScript');
+const { compileNumericScriptV2 } = await import('@wildshard/sdk/numericScriptV2');
 const { compileScriptV2 } = await import('@wildshard/sdk/compileScriptV2');
+const { compileReturnProjectionV2 } = await import('@wildshard/sdk/returnProjectionV2');
 const { ReturnProgram } = await import('@wildshard/sdk/internal/engine/game/population/returnProgram');
 const { Rng } = await import('@wildshard/format/seededRng');
 const { Scope } = await import('@wildshard/sdk/headless/app/scope');
@@ -25,14 +25,16 @@ function rngAfter(seed, draws) {
 test('actual Driftwood return guest keeps all six public signal laws and opaque RNG continuation', { timeout: 9500 }, async () => {
   const root = 'src', owner = new Scope('driftwood-return-proof');
   const inputs = new Map(['behaviour/returns.as', 'behaviour/bridgeSway.as', 'behaviour/director.as', 'data/director.json'].map(file => [file, new Uint8Array(readFileSync(`${root}/${file}`))]));
-  const compiler = { compileDecisionRows: compileDecisionScripts, compileScript, compileScriptV2 };
+  const compiler = { compileReturnProjection: compileReturnProjectionV2, compileNumericScript: compileNumericScriptV2, compileScriptV2 };
   let program;
   try {
     const files = await driftwoodGuestBytes(inputs, compiler);
     const bytes = files.get('behaviour/returns.generated.wasm'), metadataBytes = files.get('behaviour/returns.generated.json');
     assert.ok(bytes); assert.ok(metadataBytes);
     const metadata = JSON.parse(new TextDecoder().decode(metadataBytes));
-    program = ReturnProgram.page({ script: metadata.script, bytes: Buffer.from(bytes).toString('base64') }, owner);
+    // WASM-HOST H13: the returns run their v2 projection; the witness is the v1 module it names
+    const witness = files.get('behaviour/returns-witness.bin'); assert.ok(witness);
+    program = ReturnProgram.page({ script: metadata.script, bytes: Buffer.from(witness).toString('base64'), v2: { ...metadata.v2, bytes: Buffer.from(bytes).toString('base64') } }, owner);
     const seen = new Set();
     const project = (signal, observation, random, candidates) => {
       seen.add(signal); return program.project(signal, observation, random, candidates);
@@ -67,7 +69,9 @@ test('actual Driftwood return guest keeps all six public signal laws and opaque 
     assert.deepEqual(deckRandom.snapshot(), rngAfter(19, 0));
     const dryRandom = new Rng(23), dry = project('place', { fixed: 0, x: 0, z: 0, now: 10, water }, dryRandom);
     assert.equal(dry.retry, 0); assert.ok(terrain.heightAt(dry.x, dry.z) - WORLD_DROP > water + .15);
-    assert.equal(samples.length, 2); samples.length = 0;
+    // WASM-HOST H13: the v2 projection asks the host for ground through its miss round, so a first round that has no
+    // answer yet runs on and asks every try's point once; the draws (two: one try) are the first-try proof
+    assert.ok(samples.length >= 2 && samples.length <= 7, String(samples.length)); samples.length = 0;
     assert.deepEqual(dryRandom.snapshot(), rngAfter(23, 2));
     const wetRandom = new Rng(29);
     assert.deepEqual(project('place', { fixed: 0, x: 220, z: 220, now: 10, water }, wetRandom), { retry: 70, x: 220, z: 220 });
