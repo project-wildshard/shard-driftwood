@@ -32,9 +32,9 @@ test('actual Driftwood return guest keeps all six public signal laws and opaque 
     const bytes = files.get('behaviour/returns.generated.wasm'), metadataBytes = files.get('behaviour/returns.generated.json');
     assert.ok(bytes); assert.ok(metadataBytes);
     const metadata = JSON.parse(new TextDecoder().decode(metadataBytes));
-    // WASM-HOST H13: the returns run their v2 projection; the witness is the v1 module it names
-    const witness = files.get('behaviour/returns-witness.bin'); assert.ok(witness);
-    program = ReturnProgram.page({ script: metadata.script, bytes: Buffer.from(witness).toString('base64'), v2: { ...metadata.v2, bytes: Buffer.from(bytes).toString('base64') } }, owner);
+    // WASM-HOST H13: the returns run their v2 projection, witness-free (sdk 0.9.19): the script names the v2 module itself
+    assert.equal(files.has('behaviour/returns-witness.bin'), false);
+    program = ReturnProgram.page({ script: metadata.script, bytes: '', v2: { ...metadata.v2, bytes: Buffer.from(bytes).toString('base64') } }, owner);
     const seen = new Set();
     const project = (signal, observation, random, candidates) => {
       seen.add(signal); return program.project(signal, observation, random, candidates);
