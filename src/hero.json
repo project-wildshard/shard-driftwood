@@ -1,6 +1,6 @@
 {
-  "content": "ad1e900b21193f9518ad67fb672b535179562e80016a3a9abc9f1e812a1eafcf",
-  "captured": "2026-12-06T19:11:44.878Z",
+  "content": "ca50e17f39f878bbdb59f3192d8c7bafb79288a9ef3d4717442b609b1c0e9407",
+  "captured": "2026-12-06T19:41:07.487Z",
   "base": "auto re-stamp: curated art unchanged, content moved (wildshard build)",
   "card": {
     "thumbs/driftwood-isle.jpg": "38524675b82efe887cf278b25ea727490c54afed6e7a3ad3bc721de01f615127",
@@ -8,5 +8,5 @@
     "thumbs/driftwood-isle-landscape.jpg": "b58ad693bb52a489eed8d8bb3f2422ed429dea03be07ce3a00910710ba2ef9cb"
   },
   "curated": true,
-  "look": "d48653399b2cf36d64fb67b73237bc3454f9b1d2c80cf64d80a4df9e352c556f"
+  "look": "0c96a10d65518da5feace8f3a140be934c25c516f3ec4de0317acf820ad81d73"
 }

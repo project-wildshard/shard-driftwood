@@ -141,10 +141,9 @@ function directorComposition(guests: DriftwoodGuestRows) {
   return nameBlob('directors/main.json', 'json', new TextEncoder().encode(encodeCanonicalJson({ declaration: directorData, module: { module: guests.director.module, bytes: '', file: 'behaviour/director.wasm' }, stages: directorStages, bindings: null, seed: 357 })));
 }
 function guestModuleFiles(files: ReadonlyMap<string, Uint8Array>, guests: DriftwoodGuestRows) {
-  const returns = files.get(guests.returns.compiled.source), witness = files.get(guests.returns.witness.source), bridge = files.get(guests.bridge.compiled.source), director = files.get(`assets/${guests.director.module}`);
-  if (returns === undefined || witness === undefined || bridge === undefined || director === undefined) throw new Error('Missing owned guest executable');
+  const returns = files.get(guests.returns.compiled.source), bridge = files.get(guests.bridge.compiled.source), director = files.get(`assets/${guests.director.module}`);
+  if (returns === undefined || bridge === undefined || director === undefined) throw new Error('Missing owned guest executable');
   return emitNamedBlobs([nameGuestBlob('behaviour/driftwood.returns.wasm', 'wasm', returns, returnModuleOptions(guests.returnProgram)),
-    nameGuestBlob(guests.returns.witness.source, 'bin', witness, { critical: true }),
     nameGuestBlob('views/bridge-sway.wasm', 'wasm', bridge, { critical: true, script: BRIDGE_SWAY_SCRIPT }),
     nameGuestBlob('behaviour/director.wasm', 'wasm', director, { script: numericContract(DRIFTWOOD_DIRECTOR_PAGES) })]);
 }

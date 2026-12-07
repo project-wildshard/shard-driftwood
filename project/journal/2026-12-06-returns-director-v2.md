@@ -43,3 +43,16 @@ the cutover (no release here; the shard ships with H19).
 - Proof: engine script-parity (H23) and script-abi-census on a local
   pin; driftwood-isle's census is empty. Vitest and the CI node tests
   (journeys, cook-play, director-v2) pass.
+
+## Later: the returns ship no witness (sdk 0.9.19)
+
+- sdk 0.9.19's projection compiler returns the shipped programme, whose
+  script names the v2 module, and no ABI-1 witness. The returns now
+  ship one module: `behaviour/returns-witness.bin` and the v2 blob's
+  dependency on it go, and the test fixture lends only the projection.
+- The CI21 candidate case drops its witness checks (the projection's
+  stay) and is rebound with that note.
+- Proof before 0.9.19 (sdk linked from sharddev main `d8709480`):
+  engine main `7ad5d9804`, which admits witness-free programmes, runs
+  the census (empty), script-parity (H23) and the Driftwood pin tests
+  (captain chapter, boat, declared creatures) on this build.

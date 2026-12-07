@@ -20,7 +20,7 @@
       "sourcePath": "test/driftwood-program-files.test.ts",
       "sourceBlob": "ebad179a551e63f94925dd8fdde7c3f5fe63698a",
       "targetPath": "test/ci21-candidate/driftwood-program-files.test.ts",
-      "targetBlob": "d2daf8d6fbc09722149046a5ac8025f82459b37f",
+      "targetBlob": "bcf81c424aed3b0fe639a64b02d1f3e9fe542ea2",
       "originalTests": [
         "both raw files preserve the complete original contracts and admitted executable bytes",
         "the original scoped return owner reuses its raw executable and refuses missing or retired loans"
@@ -32,7 +32,8 @@
         "test/fixtures/headless/driftwood-guest-compile.ts"
       ],
       "caseAdaptations": [
-        "WASM-HOST H13: the returns run their v2 projection, so the raw return file is the ABI-2 project module and the ABI-1 module is the witness it names. The first case also checks the witness bytes and admits each under its own contract; the second lends both. Every original case and assertion is retained (opus-wasm-core, 2026-12-06)."
+        "WASM-HOST H13: the returns run their v2 projection, so the raw return file is the ABI-2 project module and the ABI-1 module is the witness it names. The first case also checks the witness bytes and admits each under its own contract; the second lends both. Every original case and assertion is retained (opus-wasm-core, 2026-12-06).",
+        "WASM-HOST H13 (sdk 0.9.19): no ABI-1 witness ships, so the witness file, its loan and its ABI-1 admission case go; the projection module's checks are unchanged (opus-wasm-core, 2026-12-06)."
       ]
     },
     {

@@ -6,8 +6,6 @@ import type { ProjectGenerationContext } from '@wildshard/sdk/projectGeneration'
 const text = new TextEncoder(), decode = new TextDecoder('utf-8', { fatal: true });
 type GuestCompiler = Pick<ProjectGenerationContext, 'compileReturnProjection' | 'compileScriptV2' | 'compileNumericScript'>;
 type Projection = Awaited<ReturnType<NonNullable<ProjectGenerationContext['compileReturnProjection']>>>['candidate'];
-/** The returns' ABI-1 witness, which their v2 projection names as its dependency (WASM-HOST H13). */
-export const DRIFTWOOD_RETURN_WITNESS = 'behaviour/returns-witness.bin';
 /** The finale director's pages on ABI v2's numeric frame. */
 export const DRIFTWOOD_DIRECTOR_PAGES = 1;
 /** The return ABI's original registration order; numeric registries sort these names before assigning IDs. */
@@ -36,14 +34,13 @@ export async function driftwoodGuestBytes(inputs: ReadonlyMap<string, Uint8Array
     binding: { shard: true }, pages: 1, onFail: 'hold', on: ['signal'], tick: null, stateVersion: 1, state: [], params: {},
     reads: ['field', 'random', 'groundHeight', 'radial'], commands: ['channel'], fields: aliases(DRIFTWOOD_RETURN_FIELDS),
     channels: aliases(DRIFTWOOD_RETURN_CHANNELS), signals: aliases(DRIFTWOOD_RETURN_SIGNALS) };
-  // WASM-HOST H13: the returns run as a v2 projection; the v1 row and its module stay only as the witness it names
-  const dual = await project(source, { fields: registry(DRIFTWOOD_RETURN_FIELDS), channels: registry(DRIFTWOOD_RETURN_CHANNELS),
+  // WASM-HOST H13: the returns run as a v2 projection; the program's script names the v2 module and no ABI-1 witness ships
+  const built = await project(source, { fields: registry(DRIFTWOOD_RETURN_FIELDS), channels: registry(DRIFTWOOD_RETURN_CHANNELS),
     signals: registry(DRIFTWOOD_RETURN_SIGNALS) }, authored, { asLineCeiling: 1716, outputCapacity: DRIFTWOOD_RETURN_CHANNELS.length });
-  const script = dual.legacy.script, binary = dual.binary;
-  if (script.module !== `blobs/wasm/${hashImmutableBytes(dual.witness)}.wasm`) throw new Error('Invalid owned return witness');
-  const v2: Projection & { bytes: '' } = { ...dual.candidate, bytes: '' };
+  const { script, v2 } = built.program, binary = built.binary;
+  if (script.module !== `blobs/wasm/${hashImmutableBytes(binary)}.wasm`) throw new Error('Invalid owned return module');
   const files = new Map<string, Uint8Array>([
-    ['behaviour/returns.generated.wasm', binary], [DRIFTWOOD_RETURN_WITNESS, dual.witness],
+    ['behaviour/returns.generated.wasm', binary],
     ['behaviour/returns.generated.json', text.encode(`${JSON.stringify({ script, bytes: '', v2, compiled: { source: 'behaviour/returns.generated.wasm', bytes: binary.length, hash: hashImmutableBytes(binary) } }, null, 2)}\n`)],
   ]);
   const sway = await compiler.compileScriptV2(read('behaviour/bridgeSway.as'), { lane: 'view', ioBytes: 4096 });
@@ -71,9 +68,9 @@ export function driftwoodGuestFiles(ctx: Pick<ProjectGenerationContext, 'cached'
 
 interface CompiledGuest { source: string; bytes: number; hash: string }
 export interface DriftwoodGuestRows {
-  /** WASM-HOST H13: the returns run their v2 projection; `script` is the witness row it names. */
+  /** WASM-HOST H13: the returns run their v2 projection; `script` keeps the names and params and names the v2 module. */
   returnProgram: { script: ReturnType<typeof generateDecisionBindings>['row']; bytes: ''; v2: Projection & { bytes: '' } };
-  returns: { script: ReturnType<typeof generateDecisionBindings>['row']; bytes: ''; v2: Projection & { bytes: '' }; compiled: CompiledGuest; witness: CompiledGuest };
+  returns: { script: ReturnType<typeof generateDecisionBindings>['row']; bytes: ''; v2: Projection & { bytes: '' }; compiled: CompiledGuest };
   bridge: { lane: 'view'; pages: 1; ioBytes: 4096; bytes: ''; compiled: CompiledGuest };
   director: { module: string; bytes: '' };
 }
@@ -95,12 +92,11 @@ export function driftwoodGuestRows(files: ReadonlyMap<string, Uint8Array>): Drif
   if (!record(returns) || returns.bytes !== '') throw new Error('Invalid owned return metadata');
   const script = generateDecisionBindings(returns.script, { fields: registry(DRIFTWOOD_RETURN_FIELDS), channels: registry(DRIFTWOOD_RETURN_CHANNELS),
     signals: registry(DRIFTWOOD_RETURN_SIGNALS) }).row;
-  const returnCompiled = compiled(returns.compiled, 'behaviour/returns.generated.wasm'), witnessBytes = files.get(DRIFTWOOD_RETURN_WITNESS);
-  if (witnessBytes === undefined || script.module !== `blobs/wasm/${hashImmutableBytes(witnessBytes)}.wasm`) throw new Error('Return declaration and its witness differ');
+  const returnCompiled = compiled(returns.compiled, 'behaviour/returns.generated.wasm');
+  if (script.module !== `blobs/wasm/${returnCompiled.hash}.wasm`) throw new Error('Return declaration and its module differ');
   const parsed = parseReturnProjectionV2(returns.v2);
   if (parsed.bytes !== '' || parsed.artifact.hash !== returnCompiled.hash) throw new Error('Return projection and raw module differ');
   const v2: Projection & { bytes: '' } = { ...parsed, bytes: '' };
-  const witness = { source: DRIFTWOOD_RETURN_WITNESS, bytes: witnessBytes.byteLength, hash: hashImmutableBytes(witnessBytes) };
   const bridge = json('behaviour/bridgeSway.generated.json');
   if (!record(bridge) || bridge.lane !== 'view' || bridge.pages !== 1 || bridge.ioBytes !== 4096 || bridge.bytes !== '')
     throw new Error('Invalid owned bridge metadata');
@@ -108,7 +104,7 @@ export function driftwoodGuestRows(files: ReadonlyMap<string, Uint8Array>): Drif
   if (!record(director) || typeof director.module !== 'string' || director.bytes !== '') throw new Error('Invalid owned director metadata');
   const module = director.module, binary = files.get(`assets/${module}`);
   if (binary === undefined || hashImmutableBytes(binary) !== module) throw new Error('Director declaration and raw module differ');
-  return { returnProgram: { script, bytes: '', v2 }, returns: { script, bytes: '', v2, compiled: returnCompiled, witness },
+  return { returnProgram: { script, bytes: '', v2 }, returns: { script, bytes: '', v2, compiled: returnCompiled },
     bridge: { lane: 'view', pages: 1, ioBytes: 4096, bytes: '', compiled: compiled(bridge.compiled, 'behaviour/bridgeSway.generated.wasm') },
     director: { module, bytes: '' } };
 }
