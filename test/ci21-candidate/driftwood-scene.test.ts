@@ -44,9 +44,11 @@ test('bakes the far view with its impostor over the resident cap (J509), under t
   if (terrain === null) throw new Error('Missing real generated terrain');
   const bytes = loaded.assets.get(terrain.collider);
   if (bytes === undefined) throw new Error('Missing real generated collider');
-  await expect(bakeFarPlaceholder(colliderGrid(bytes), shardfileLook(loaded.shard))).resolves.toBeDefined();
+  // HA27: loaded.shard is the engine's Shardfile (its bundled format 0.87.1); the sdk's bake takes format 0.88.3's
+  const shard = loaded.shard as unknown as Parameters<typeof shardfileLook>[0];
+  await expect(bakeFarPlaceholder(colliderGrid(bytes), shardfileLook(shard))).resolves.toBeDefined();
   const projectedAssets = new Map(loaded.assets);
-  const projected = await projectPlaceholders(loaded.shard, projectedAssets);
+  const projected = await projectPlaceholders(shard, projectedAssets);
   expect(projected.far).not.toBeNull();
   expect(projected.far?.files.length).toBeGreaterThan(0);
   expect(validateShardfileAssets(projected, projectedAssets, hashImmutableBytes,

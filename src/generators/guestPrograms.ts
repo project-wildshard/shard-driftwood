@@ -30,7 +30,7 @@ export async function driftwoodGuestBytes(inputs: ReadonlyMap<string, Uint8Array
     if (path.startsWith('behaviour/') && path.endsWith('.as')) authored.set(path, decode.decode(bytes));
     else if (path !== 'data/director.json') throw new Error(`Unexpected Driftwood guest input: ${path}`);
   }
-  const source = { id: 'driftwood.returns', abi: '1.0', side: 'sim', module: `blobs/wasm/${'0'.repeat(64)}.wasm`, source: 'behaviour/returns.as',
+  const source = { id: 'driftwood.returns', abi: '2.0', side: 'sim', module: `blobs/wasm/${'0'.repeat(64)}.wasm`, source: 'behaviour/returns.as',
     binding: { shard: true }, pages: 1, onFail: 'hold', on: ['signal'], tick: null, stateVersion: 1, state: [], params: {},
     reads: ['field', 'random', 'groundHeight', 'radial'], commands: ['channel'], fields: aliases(DRIFTWOOD_RETURN_FIELDS),
     channels: aliases(DRIFTWOOD_RETURN_CHANNELS), signals: aliases(DRIFTWOOD_RETURN_SIGNALS) };
@@ -52,7 +52,7 @@ export async function driftwoodGuestBytes(inputs: ReadonlyMap<string, Uint8Array
   const directorBytes = await compiler.compileNumericScript('director', { 'director.ts': read('behaviour/director.as') }, { pages: DRIFTWOOD_DIRECTOR_PAGES });
   const director = { bytes: directorBytes, module: hashImmutableBytes(directorBytes) };
   if (typeof declaration !== 'object' || declaration === null || !('module' in declaration) || declaration.module !== director.module)
-    throw new Error('Driftwood director author module hash differs');
+    throw new Error(`Driftwood director author module hash differs (built ${director.module})`);
   const notice = 'DO NOT EDIT: behaviour/director.as compiled by ctx.compileNumericScript (ABI v2); data/director.json names its hash';
   files.set(`assets/${director.module}`, director.bytes);
   files.set('behaviour/director.json', text.encode(`${JSON.stringify({ generated: notice, module: director.module, bytes: '' }, null, 2)}\n`));
