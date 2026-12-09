@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import { compileDecisionScripts } from '@wildshard/sdk/buildDecisionScripts';
 import { decisionBindingMap } from '@wildshard/format/decisionBindings';
 import { DecisionHost, type DecisionScript } from '@wildshard/sdk/internal/engine/script/decision';
-import { SCRIPT_V1_READS, type ScriptV1ReadName, type ScriptV1Command } from '@wildshard/format/scriptAbiV1';
+import { SCRIPT_READS, type ScriptReadName, type ScriptCommand } from '@wildshard/format/scriptAbiIds';
 import { BARREL_DECISION } from '../src/generators/barrelDecision';
 import { BARREL_HALF } from '@wildshard/sdk/internal/engine/world/interact/barrel';
 
@@ -16,18 +16,18 @@ async function fixture() {
   const script = built.rows[0], blob = built.blobs[0];
   if (script === undefined || blob === undefined) throw new Error('Missing barrel program');
   const scene = { barrel: { x: home.x, y: home.y + BARREL_HALF, z: home.z }, alive: true, player: { x: home.x + 30, y: home.y, z: home.z }, intent: { x: 0, z: 0 }, floor: home.y };
-  const committed: ScriptV1Command[] = [];
-  const declaration: DecisionScript = { ...script, ids: decisionBindingMap(script, registries).ids, reads: script.reads.filter((read): read is ScriptV1ReadName => Object.hasOwn(SCRIPT_V1_READS, read)), lists: ['declaredFloor'] };
+  const committed: ScriptCommand[] = [];
+  const declaration: DecisionScript = { ...script, ids: decisionBindingMap(script, registries).ids, reads: script.reads.filter((read): read is ScriptReadName => Object.hasOwn(SCRIPT_READS, read)), lists: ['declaredFloor'] };
   const host = new DecisionHost({ scripts: [declaration], bindings: [{ id: 1, script: row.id, self: 0, actors: [], instance: 0 }],
     seed: [1, 2], modules: new Map([[script.module, blob.bytes]]), world: { player: PLAYER,
       read: (op, a) => {
-        if (op === SCRIPT_V1_READS.bodyAlive) return Number(scene.alive);
-        if (op === SCRIPT_V1_READS.bodyX) return scene.barrel.x;
-        if (op === SCRIPT_V1_READS.bodyY) return scene.barrel.y;
-        if (op === SCRIPT_V1_READS.bodyZ) return scene.barrel.z;
-        if (op === SCRIPT_V1_READS.playerIntent) return a === 0 ? scene.intent.x : scene.intent.z;
+        if (op === SCRIPT_READS.bodyAlive) return Number(scene.alive);
+        if (op === SCRIPT_READS.bodyX) return scene.barrel.x;
+        if (op === SCRIPT_READS.bodyY) return scene.barrel.y;
+        if (op === SCRIPT_READS.bodyZ) return scene.barrel.z;
+        if (op === SCRIPT_READS.playerIntent) return a === 0 ? scene.intent.x : scene.intent.z;
         if (a !== PLAYER) throw new Error('The barrel reads only the player');
-        return op === SCRIPT_V1_READS.x ? scene.player.x : op === SCRIPT_V1_READS.y ? scene.player.y : scene.player.z;
+        return op === SCRIPT_READS.x ? scene.player.x : op === SCRIPT_READS.y ? scene.player.y : scene.player.z;
       },
       list: (_op, _x, _z, out) => { out[0] = scene.floor; return 1; },
       failed: (_mode, _context, reason) => { throw new Error(reason); },
