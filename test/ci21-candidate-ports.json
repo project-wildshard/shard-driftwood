@@ -52,7 +52,7 @@
       "sourcePath": "test/driftwood-scene.test.ts",
       "sourceBlob": "a5fc017fc06f852b247bbe34276ee700c8b7994d",
       "targetPath": "test/ci21-candidate/driftwood-scene.test.ts",
-      "targetBlob": "066e5688f5aa5c59f710fb7c7f4db03e460cd763",
+      "targetBlob": "6ba393bcd5423b159a2f6716d80ab9a9af4a0aa8",
       "originalTests": [
         "admits the real generated ground, tile and library assets for the trusted world",
         "bakes the far view with its impostor over the resident cap (J509), under the download cap",
