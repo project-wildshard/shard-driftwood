@@ -1,6 +1,7 @@
 import { GULL_FLOCK } from './gullsLook';
 import { FISH_DRAW, FISH_FLOCK } from './fishDraw';
 import { WORLD_GULL_PERCHES } from './staticWorld';
+import { FIXED_DRAW_ROWS } from './modelFiles';
 import { driftwoodGroundSampler } from './groundSampling';
 import { hashImmutableBytes } from '@wildshard/format/immutable';
 import type { ProjectGenerationContext } from '@wildshard/sdk/projectGeneration';
@@ -131,10 +132,19 @@ export async function driftwoodFlockModule(ctx: Pick<ProjectGenerationContext, '
   return bytes;
 }
 
+/** The fish's fixed draw: the library's slot (`data/fixedGeometry.json`), not the geometry's build key `reef-fish`, which
+ *  the client never declares (engine v0.1.137's prepare refused `reef-fish`: "Undeclared fixed draw"). */
+const FISH_SLOT = 'reefFish';
+/** A slot the shard's fixed-draw library declares; the build stops on any other, as the client would at the stage. */
+function fixedDrawSlot(slot: string): string {
+  if (!FIXED_DRAW_ROWS.some(row => row.slot === slot)) throw new Error(`Driftwood flocks: no fixed draw ${slot} in data/fixedGeometry.json`);
+  return slot;
+}
+
 /** HA16 (switch `views`): the reef fish school's own ambient-flock stage, the draw page life posed (the baked reef fish
  *  in the still kit look, each fish tinted as laid out), which the view module's `driftwood.fish` batch moves. */
 export function withFishStage<T extends { readonly stages: readonly unknown[] }>(rows: T): T {
   const stage = { kind: 'ambient-flock', id: FLOCK_VIEWS[1]?.draw ?? 'driftwood.fish', label: 'Reef fish', rows: FISH_FLOCK.row,
-    draw: { slot: 'reef-fish', look: FISH_DRAW.name, castShadow: false, tints: [...FISH_FLOCK.tints] }, perches: [] };
+    draw: { slot: fixedDrawSlot(FISH_SLOT), look: FISH_DRAW.name, castShadow: false, tints: [...FISH_FLOCK.tints] }, perches: [] };
   return { ...rows, stages: [...rows.stages, stage] };
 }

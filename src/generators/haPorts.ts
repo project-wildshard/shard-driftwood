@@ -16,7 +16,7 @@ export type HaPort = 'camps' | 'views'
   // HA7: the toon light as look/look's style preset; look/toon, the held arms and the cover name no lighting row
   | 'light';
 
-const ON: ReadonlySet<HaPort> = new Set<HaPort>(['camps']);
+const ON: ReadonlySet<HaPort> = new Set<HaPort>(['camps', 'views']);
 
 /** Whether a HOST-AUDIT port is switched on for this build. */
 export function haPort(port: HaPort): boolean {

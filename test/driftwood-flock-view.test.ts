@@ -10,7 +10,8 @@ import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 import { compileScriptV2 } from '@wildshard/sdk/compileScriptV2';
 import { enginePackagePath } from '@wildshard/sdk/headless';
 import { parseAmbientFlock } from '@wildshard/format/ambientLife';
-import { FLOCK_BATCHES, FLOCK_CUES, FLOCK_GROUND, FLOCK_VIEWS, flockDataSource, flockGround, flockViewRows } from '../src/generators/flockViews';
+import { FLOCK_BATCHES, FLOCK_CUES, FLOCK_GROUND, FLOCK_VIEWS, flockDataSource, flockGround, flockViewRows, withFishStage } from '../src/generators/flockViews';
+import { FIXED_DRAW_ROWS } from '../src/generators/modelFiles';
 import { driftwoodGroundSampler } from '../src/generators/groundSampling';
 
 interface Bird { state: number; x: number; y: number; z: number; yaw: number; pitch: number; roll: number; flap: number; fold: number; head: number; legs: number; peck: number; body: number }
@@ -122,6 +123,15 @@ test('the baked ground grid the guide reads stays near the island height law', (
   expect(worst).toBeLessThan(2);
 });
 
+// W1 fix: engine v0.1.137's prepare refused the fish stage's slot `reef-fish` ("Undeclared fixed draw"), which no headless
+// proof draws. The stage names a slot the fixed-draw library declares (the build key `reef-fish` is not one).
+test('the fish stage draws a declared fixed draw', () => {
+  const { stages } = withFishStage({ stages: [] as unknown[] }) as { stages: { draw: { slot: string } }[] };
+  const slot = stages[0]?.draw.slot;
+  expect(slot).toBe('reefFish');
+  expect(FIXED_DRAW_ROWS.map(row => row.slot)).toContain(slot);
+});
+
 // HOST-AUDIT HA16 wiring (switch `views`): WS_FLOCK_PRODUCT names a built folder made with WS_HA_PORTS=views. It must
 // carry this exact module (the one proven above), the view program's rows, the fish stage, and no page life.
 const flockProduct = process.env['WS_FLOCK_PRODUCT'];
@@ -136,6 +146,10 @@ test.skipIf(flockProduct === undefined)('a views build wires the proven module i
   const assembly = plan.features.find(row => row.kind === 'world.assembly') as { rows: { stages: { kind: string; id: string; draw?: { tints?: number[] } }[] } } | undefined;
   const fish = assembly?.rows.stages.find(stage => stage.kind === 'ambient-flock' && stage.id === 'driftwood.fish');
   expect(fish?.draw?.tints?.length).toBe(FLOCK_VIEWS[1]?.row.count);
+  // every ambient-flock stage draws a slot the product's fixed-draw library declares (the client's prepare refuses others)
+  const library = json('sections/models/island-library.json') as { draws: { slot: string }[] };
+  const slots = new Set(library.draws.map(draw => draw.slot));
+  for (const stage of assembly?.rows.stages ?? []) if (stage.kind === 'ambient-flock') expect(slots, stage.id).toContain((stage as { draw?: { slot?: string } }).draw?.slot);
   const modules = json('sections/view/modules.json') as { id: string; module: string }[];
   const row = modules.find(entry => entry.id === 'driftwood.flocks');
   expect(row).toBeDefined();
