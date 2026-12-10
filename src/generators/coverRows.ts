@@ -1,4 +1,5 @@
 import authored from '../data/groundCover.json' with { type: 'json' };
+import { lightless } from './toonLight';
 
 function pair(values: readonly number[]): [number, number] {
   const [lo, hi] = values;
@@ -19,8 +20,8 @@ function coverKind(row: (typeof authored.GROUND_COVER.kinds)[number]) {
 if (authored.GROUND_COVER.look !== 'driftwood-cover') throw new Error('Unknown authored cover look');
 
 /** The unchanged authored cover policy with only its consumed literals/pairs checked. */
-export const GROUND_COVER: Omit<typeof authored.GROUND_COVER, 'look' | 'kinds'> & { look: 'driftwood-cover'; kinds: ReturnType<typeof coverKind>[] } = {
-  ...authored.GROUND_COVER, look: authored.GROUND_COVER.look, kinds: authored.GROUND_COVER.kinds.map(coverKind),
+export const GROUND_COVER: Omit<typeof authored.GROUND_COVER, 'look' | 'kinds' | 'lighting'> & { look: 'driftwood-cover'; kinds: ReturnType<typeof coverKind>[]; lighting?: string } = {
+  ...lightless(authored.GROUND_COVER), look: authored.GROUND_COVER.look, kinds: authored.GROUND_COVER.kinds.map(coverKind),
 };
 /** Original material order for source compilation. */
 export const COVER_LOOKS: typeof authored.COVER_LOOKS = authored.COVER_LOOKS;

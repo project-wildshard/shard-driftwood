@@ -8,6 +8,7 @@ import { GROUND_LOOK } from './groundLook';
 import { KIT_LENDS } from './kitLook';
 import { SKY_DOME_LOOK, SKY_CLOUD_LOOK } from './skyLook';
 import { DRIFTWOOD_ASSET_NAMES } from './assets';
+import { STYLE_LIGHT } from './toonLight';
 
 function draw(id: string): string {
   const file = DRIFTWOOD_ASSET_NAMES[id];
@@ -19,7 +20,7 @@ function draw(id: string): string {
 const DAY_ONLY_CYCLE_SECONDS = 1e9;
 /** Build-only composition of authored rows; the admitted host receives no native owner or callback. */
 export const TOON_LOOK: ReturnType<typeof parseToonLook> = parseToonLook({
-  id: 'driftwood.toon', lighting: held.look.lighting,
+  id: 'driftwood.toon', ...(STYLE_LIGHT ? {} : { lighting: held.look.lighting }), // HA7 (switch `light`): the style's preset
   fog: { ...RAMP_FOG, order: 200 },
   // DW (engine-performance section 10): the phone's last cascade ends at 60 m, not 80 (fewer far casters a far tick)
   shadows: { rig: 'phoneSplits', filter: 'tent', fade: true, normalBias: .14, radius: .6, texelBias: 'phone', depth16: 'phone', phoneFar: 60 },

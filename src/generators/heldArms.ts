@@ -4,10 +4,11 @@ import { toonHeldArmsRows } from '@wildshard/sdk/rows';
 import authored from '../data/heldArms.json' with { type: 'json' };
 import type { FixedWreckLayout } from './fixedLayouts';
 import { DRIFTWOOD_FIXED_SOURCES } from './assets';
+import { lightless } from './toonLight';
 
 /** Bake the existing rack anchor and asset identities; runtime claims need no world-object callbacks. */
 export function driftwoodHeldArms(wreck: FixedWreckLayout): ReturnType<typeof toonHeldArmsRows> {
-  return toonHeldArmsRows({ ...authored, claims: authored.claims.map(({ site, ...claim }) => {
+  return toonHeldArmsRows({ ...authored, look: lightless(authored.look), claims: authored.claims.map(({ site, ...claim }) => {
   const anchor: unknown = Reflect.get(wreck.anchors, site.anchor);
   if (typeof anchor !== 'object' || anchor === null || !('x' in anchor) || !('y' in anchor) || !('z' in anchor) || !('yaw' in anchor)
     || typeof anchor.x !== 'number' || typeof anchor.y !== 'number' || typeof anchor.z !== 'number' || typeof anchor.yaw !== 'number')

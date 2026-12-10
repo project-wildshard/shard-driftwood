@@ -12,12 +12,15 @@ export type HaPort = 'camps' | 'views'
   // HA28: the bag's five tabs as `ui/ui` tab rows at the engine's own orders, off the engine's fixed tabs
   | 'tabs'
   // HA18: the Captain's encounter names its own `flags`: the altar's flag wakes it, its win files `dead:captain`
-  | 'wake';
+  | 'wake'
+  // HA7: the toon light as look/look's style preset; look/toon, the held arms and the cover name no lighting row
+  | 'light';
 
 const ON: ReadonlySet<HaPort> = new Set<HaPort>(['camps']);
 
 /** Whether a HOST-AUDIT port is switched on for this build. */
 export function haPort(port: HaPort): boolean {
   if (ON.has(port)) return true;
-  return (process.env['WS_HA_PORTS'] ?? '').split(',').map(name => name.trim()).includes(port);
+  const { WS_HA_PORTS: named = '' } = process.env;
+  return named.split(',').map(name => name.trim()).includes(port);
 }

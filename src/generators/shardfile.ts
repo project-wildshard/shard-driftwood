@@ -30,6 +30,7 @@ import type { DriftwoodGuestRows } from './guestPrograms';
 import { driftwoodDeclaredRoster } from './rows/declaredRoster';
 import { spawnGroupCamps } from '@wildshard/sdk/hostRows';
 import { haPort } from './haPorts';
+import { STYLE_LIGHT, toonLightStyle } from './toonLight';
 import { FLOCK_PAGES } from './flockViews';
 
 
@@ -100,7 +101,7 @@ const declaration = {
   // the castaway arms, their swords and their swimming (compiled by the kit hook, runtime/hybrid.ts)
   // W2c: every graph is built here at build time (generators/lookMaterials.ts)
   look: { ...base.look, materials: { ...base.look.materials, ...Object.fromEntries(Object.entries(driftwoodLookMaterials()).map(([id, graph]) => [id, { family: 'graph' as const, graph }])), ...skins.materials },
-    samplers: { [coat.hash]: { wrap: 'repeat' } } },
+    samplers: { [coat.hash]: { wrap: 'repeat' } }, ...(STYLE_LIGHT ? { style: toonLightStyle() } : {}) }, // HA7 (switch `light`)
   runtime: { kind: 'client-plan', cost: DRIFTWOOD_RUNTIME_COST, binds: ['state', 'quests', 'ledger', 'items', 'spawns', 'modes', 'props', 'terrain', 'movers', 'loot', 'clientChannels'], spawns: { ...DRIFTWOOD_SPAWNS, bosses: [] } }, // OF22c2: his declared spawn is his one body
   clientChannels: [...parseClientChannels(driftwoodSkyChannels()), ...NPC_FOCUS_PROGRAMS],
   quests: { ...questRows.quests, achievements: DRIFTWOOD_FEATS }, questHost: questRows.host, questNpcs: questRows.npcs, ledger: DRIFTWOOD_LEDGER, items: { ...items, catalogue: [...items.catalogue ?? [], ...roster.items.filter(item => !(items.catalogue ?? []).some(entry => entry.id === item.id))],
