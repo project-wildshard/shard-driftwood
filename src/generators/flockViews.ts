@@ -2,6 +2,8 @@ import { GULL_FLOCK } from './gullsLook';
 import { FISH_DRAW, FISH_FLOCK } from './fishDraw';
 import { WORLD_GULL_PERCHES } from './staticWorld';
 import { driftwoodGroundSampler } from './groundSampling';
+import { hashImmutableBytes } from '@wildshard/format/immutable';
+import type { ProjectGenerationContext } from '@wildshard/sdk/projectGeneration';
 
 /**
  * HOST-AUDIT HA16: the island's ambient flocks as its own view module (`behaviour/flocks.as`), in place of the engine's
@@ -26,6 +28,8 @@ export const FLOCK_GUIDE_SOURCE = 'shard.driftwood-isle.installGullGuide';
 export const FLOCK_GROUND = { x0: -250, z0: -250, step: 500 / 128, nx: 129, nz: 129 } as const;
 /** the module's fixed memory (its IO, the baked ground grid and the flocks' state) */
 export const FLOCK_PAGES = 2;
+/** the module's IO bytes, as its view program's budget names them */
+export const FLOCK_IO_BYTES = 8192;
 /** the cues a frame may play, by index */
 export const FLOCK_CUES: readonly string[] = [...new Set(FLOCK_VIEWS.flatMap(view => view.cue === null ? [] : [view.cue]))];
 
@@ -105,10 +109,32 @@ export function flockViewRows(): {
   sounds: { cues: string[]; capacity: number };
 } {
   return {
-    system: 'shard.driftwood.flocks', before: ['main.world'], budget: { pages: FLOCK_PAGES, ioBytes: 8192, fuel: 2_000_000, targetMs: 1 }, pools: [],
+    system: 'shard.driftwood.flocks', before: ['main.world'], budget: { pages: FLOCK_PAGES, ioBytes: FLOCK_IO_BYTES, fuel: 2_000_000, targetMs: 1 }, pools: [],
     samples: [{ kind: 'player', field: 'x' }, { kind: 'player', field: 'y' }, { kind: 'player', field: 'z' },
       { kind: 'value', source: FLOCK_GUIDE_SOURCE, field: 'requests' }, { kind: 'value', source: FLOCK_GUIDE_SOURCE, field: 'x' }, { kind: 'value', source: FLOCK_GUIDE_SOURCE, field: 'z' }],
     channels: [], transforms: [], batches: FLOCK_BATCHES.map(row => ({ draw: row.draw, capacity: row.capacity, attribute: { name: row.attribute.name, itemSize: row.attribute.itemSize } })),
     bounds: { translation: 2000, scale: [0.5, 2], shear: 0.01 }, sounds: { cues: [...FLOCK_CUES], capacity: 8 },
   };
+}
+
+
+/** HA16 (switch `views`): flocks.as compiled for the view lane over its data file; cached on the module's source and on
+ *  the data file's hash, so a moved row or perch recompiles it. */
+export async function driftwoodFlockModule(ctx: Pick<ProjectGenerationContext, 'cached' | 'compileScriptV2'>): Promise<Uint8Array> {
+  const data = flockDataSource(), recipe = hashImmutableBytes(new TextEncoder().encode(data));
+  const files = await ctx.cached({ id: 'flock-view', native: true, inputs: ['behaviour/flocks.as'] }, async inputs => {
+    const source = inputs.get('behaviour/flocks.as'); if (source === undefined) throw new Error('The flock view needs behaviour/flocks.as');
+    const bytes = await ctx.compileScriptV2(new TextDecoder().decode(source), { lane: 'view', ioBytes: FLOCK_IO_BYTES, maximumPages: FLOCK_PAGES, sources: { 'flockData.ts': data } });
+    return new Map([['flocks.wasm', bytes]]);
+  }, recipe);
+  const bytes = files.get('flocks.wasm'); if (bytes === undefined) throw new Error('The flock view compiled nothing');
+  return bytes;
+}
+
+/** HA16 (switch `views`): the reef fish school's own ambient-flock stage, the draw page life posed (the baked reef fish
+ *  in the still kit look, each fish tinted as laid out), which the view module's `driftwood.fish` batch moves. */
+export function withFishStage<T extends { readonly stages: readonly unknown[] }>(rows: T): T {
+  const stage = { kind: 'ambient-flock', id: FLOCK_VIEWS[1]?.draw ?? 'driftwood.fish', label: 'Reef fish', rows: FISH_FLOCK.row,
+    draw: { slot: 'reef-fish', look: FISH_DRAW.name, castShadow: false, tints: [...FISH_FLOCK.tints] }, perches: [] };
+  return { ...rows, stages: [...rows.stages, stage] };
 }

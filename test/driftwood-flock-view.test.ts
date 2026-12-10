@@ -121,3 +121,24 @@ test('the baked ground grid the guide reads stays near the island height law', (
   // the guide flies 10 to 20 m above the highest of its samples; a metre either way is not seen
   expect(worst).toBeLessThan(2);
 });
+
+// HOST-AUDIT HA16 wiring (switch `views`): WS_FLOCK_PRODUCT names a built folder made with WS_HA_PORTS=views. It must
+// carry this exact module (the one proven above), the view program's rows, the fish stage, and no page life.
+const flockProduct = process.env['WS_FLOCK_PRODUCT'];
+test.skipIf(flockProduct === undefined)('a views build wires the proven module in place of page life', async () => {
+  const dir = flockProduct ?? '', json = (file: string): unknown => JSON.parse(readFileSync(path.join(dir, file), 'utf8'));
+  const plan = json('sections/client/plan.json') as { features: { kind: string; id?: string; module?: string; rows?: unknown; ambient?: string }[] };
+  const kinds = plan.features.map(row => row.kind);
+  expect(kinds).not.toContain('world.ambient-life');
+  expect(plan.features.find(row => row.kind === 'quest.world')?.ambient).toBeUndefined();
+  const program = plan.features.find(row => row.kind === 'view.program' && row.id === 'flocks');
+  expect(program?.rows).toEqual(flockViewRows());
+  const assembly = plan.features.find(row => row.kind === 'world.assembly') as { rows: { stages: { kind: string; id: string; draw?: { tints?: number[] } }[] } } | undefined;
+  const fish = assembly?.rows.stages.find(stage => stage.kind === 'ambient-flock' && stage.id === 'driftwood.fish');
+  expect(fish?.draw?.tints?.length).toBe(FLOCK_VIEWS[1]?.row.count);
+  const modules = json('sections/view/modules.json') as { id: string; module: string }[];
+  const row = modules.find(entry => entry.id === 'driftwood.flocks');
+  expect(row).toBeDefined();
+  const bytes = readFileSync(path.join(dir, row?.module ?? ''));
+  expect(Buffer.compare(bytes, Buffer.from(await compiled())), 'the product carries the module this file proves').toBe(0);
+}, 120_000);

@@ -28,6 +28,7 @@ import type { DriftwoodGuestRows } from './guestPrograms';
 import { driftwoodDeclaredRoster } from './rows/declaredRoster';
 import { spawnGroupCamps } from '@wildshard/sdk/hostRows';
 import { haPort } from './haPorts';
+import { FLOCK_PAGES } from './flockViews';
 
 
 // SF46 step 1: content and the existing look stay in the declared trusted entry until the grid-ready bake lands.
@@ -55,7 +56,8 @@ const simulationFiles = [...navigation.files, ...fixed.files.filter(file => fixe
 // G7: the Drowned Captain's painted coat, an admitted look texture his graph samples by hash (scripts/bake-captain-coat.mjs)
 const coat = captainCoat.file;
 // The fixed view guest retains live and rewind memory under the existing client limits.
-const viewMemory = guests.bridge.pages * 65536 * 2;
+// HOST-AUDIT HA16 (switch `views`): the flocks' view module's pages too
+const viewMemory = (guests.bridge.pages + (haPort('views') ? FLOCK_PAGES : 0)) * 65536 * 2;
 // ONE-FORMAT OF22b4: the island's 34 keeper bodies are declared rows (generators/rows/declaredRoster.ts), beside the Captain
 const roster = driftwoodDeclaredRoster(guests.returnProgram), items = driftwoodItems();
 // OF27d: the skins' files load with the library

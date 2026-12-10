@@ -2,10 +2,15 @@
 // compare every body (place, hp, life) and the player every tick, and every blow and death. WS_ENGINE: an engine
 // checkout to run (its own sources), else the installed sdk's engine. Usage, from the shard repo:
 //   node --experimental-transform-types src/scripts/ha-port-compare.mjs <old dir> <new dir> [walk ticks] [fight body id] [fight ticks]
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const engineRoot = process.env.WS_ENGINE;
+// the engine this run plays, by its commit (rule 2 of HOST-AUDIT's waves: a proof names the engine it ran)
+const engineSha = engineRoot === undefined ? 'installed sdk engine'
+  : `${execFileSync('git', ['-C', engineRoot, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()}${execFileSync('git', ['-C', engineRoot, 'status', '--porcelain', '--untracked-files=no'], { encoding: 'utf8' }).trim() === '' ? '' : ' (dirty)'}`;
+console.log(`engine ${engineSha}`);
 await import(engineRoot === undefined ? '@wildshard/sdk/headless/scripts/sim-node-loader.mjs' : join(engineRoot, 'src/scripts/sim-node-loader.mjs'));
 const at = file => import(join(engineRoot, file));
 const [oldDir, newDir, walkArg = '1200', fightId, fightArg = '1500'] = process.argv.slice(2);
@@ -13,7 +18,9 @@ let open;
 if (engineRoot !== undefined) {
   const [folder, desc, phys, runtime] = await Promise.all(['src/server/host/headlessFolder.ts', 'src/shared/game/shardfile/outputDescriptor.ts',
     'src/shared/engine/physics/rapier.ts', 'src/server/host/headlessRuntime.ts'].map(at));
-  const rapierBytes = readFileSync(join(engineRoot, 'public/assets/physics/rapier.wasm'));
+  // the copy a dev build makes, else the package's own (a fresh worktree has no public copy)
+  const copied = join(engineRoot, 'public/assets/physics/rapier.wasm');
+  const rapierBytes = readFileSync(existsSync(copied) ? copied : join(engineRoot, 'node_modules/@dimforge/rapier3d-simd/rapier_wasm3d_bg.wasm'));
   open = async dir => {
     const directory = resolve(dir), product = await folder.loadHeadlessFolder(directory), shard = product.shardfile;
     const descriptor = desc.outputDescriptor(shard);
@@ -68,7 +75,7 @@ async function trace(dir) {
   return { bodies, events, count, players, fightBlows };
 }
 const a = await trace(oldDir), b = await trace(newDir);
-console.log(`engine ${engineRoot ?? 'installed'}; ticks ${a.bodies.length}, bodies old ${a.count} new ${b.count}, events old ${a.events.length} new ${b.events.length}, fight blows old ${a.fightBlows} new ${b.fightBlows}`);
+console.log(`engine ${engineSha}; ticks ${a.bodies.length}, bodies old ${a.count} new ${b.count}, events old ${a.events.length} new ${b.events.length}, fight blows old ${a.fightBlows} new ${b.fightBlows}`);
 const firstEvent = a.events.findIndex((row, i) => row !== b.events[i]);
 console.log(firstEvent === -1 && a.events.length === b.events.length ? 'events: identical' : `events: first differ at #${firstEvent}: old ${a.events[firstEvent]} new ${b.events[firstEvent]}`);
 const firstPlayer = a.players.findIndex((row, i) => row !== b.players[i]);
