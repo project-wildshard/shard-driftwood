@@ -54,3 +54,11 @@ shard's verbs equal the repair's output on the off build. `touch` stays (format 
 The engine reads `ui.verbs` only when a row has no `touch` (`touchModeOf`), so nothing it draws moves; on engine
 db567b249 the walk plus an 1800-tick fight is equal every tick (26 and 26 blows) and three sword taps leave the crab at
 13, 1, 0 both ways.
+
+## HA28 tabs
+
+Switch `tabs`: `widgets` carries MAP, GEAR, FINDS, PACK and FEATS as tab rows at the engine's own orders (0 to 40), no
+title or glyph of their own, so the bag no longer stands on the engine's fixed tab set. Engine
+`declared-tabs-parity.test.ts` (plan/w2-driftwood) proves those rows draw a tab bar DOM-equal to the fixed one; the
+walk plus fight is equal every tick (the section is client-only). The icon atlas half (eleven glyphs as `<atlas>:<cell>`,
+`items.icon-names`) is not built: it needs the glyphs baked to an image pixel-equal to what the engine draws.

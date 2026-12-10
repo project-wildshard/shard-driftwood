@@ -8,7 +8,9 @@ export type HaPort = 'camps' | 'views'
   // HA14: the swept melee policy on `combat/items` `swept`, no `held/melee` section
   | 'swept'
   // HA14: the swords' touch `verbs` written beside the legacy `touch` mode (which stays until the D step)
-  | 'verbs';
+  | 'verbs'
+  // HA28: the bag's five tabs as `ui/ui` tab rows at the engine's own orders, off the engine's fixed tabs
+  | 'tabs';
 
 const ON: ReadonlySet<HaPort> = new Set<HaPort>();
 

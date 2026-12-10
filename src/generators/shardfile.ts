@@ -122,6 +122,10 @@ const declaration = {
     colliders: [...ENTRY_LANDINGS.map((landing) => ({ id: `landing.${landing.edge}`, panel: null, initialActive: true, shapes: [{ ...landing.box }] })),
       ...SOLID_ROWS as SolidRow[]] },
   spawn: { ...START_SPAWN },
+  // HOST-AUDIT HA28 (switch `tabs`): MAP, GEAR, FINDS, PACK and FEATS as the shard's own tab rows, at the orders the engine
+  // gave its fixed tabs (MAP at 0 stays first), titles and glyphs left to the engine's
+  ...(haPort('tabs') ? { widgets: (['map', 'gear', 'finds', 'pack', 'feats'] as const)
+    .map((panel, index) => ({ kind: 'tab' as const, id: `tab.${panel}`, panel, order: index * 10 })) } : {}),
 };
 // ONE-FORMAT OF22b4: with the roster as rows the declaration passes 100,000 JSON nodes while its look graphs are inline
 // (20,000 of them). The build lowers those graphs into graph files (D74) before admission, so the declaration is checked
