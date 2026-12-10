@@ -23,6 +23,7 @@ import { driftwoodLookMaterials } from './lookMaterials';
 import { driftwoodSkyChannels } from './skyChannels';
 import { parseClientChannels } from '@wildshard/sdk/rows';
 import captainCoat from '../data/captainCoat.json' with { type: 'json' };
+import nativeSwords from '../data/nativeSwords.json' with { type: 'json' };
 import { CAPTAIN_ENCOUNTER, CAPTAIN_SPAWN, CAPTAIN_SPECIES, START_SPAWN } from './declaredCaptain';
 import type { DriftwoodSkinDeclaration } from './rows/creatureSkins';
 import type { DriftwoodGuestRows } from './guestPrograms';
@@ -102,7 +103,9 @@ const declaration = {
     samplers: { [coat.hash]: { wrap: 'repeat' } } },
   runtime: { kind: 'client-plan', cost: DRIFTWOOD_RUNTIME_COST, binds: ['state', 'quests', 'ledger', 'items', 'spawns', 'modes', 'props', 'terrain', 'movers', 'loot', 'clientChannels'], spawns: { ...DRIFTWOOD_SPAWNS, bosses: [] } }, // OF22c2: his declared spawn is his one body
   clientChannels: [...parseClientChannels(driftwoodSkyChannels()), ...NPC_FOCUS_PROGRAMS],
-  quests: { ...questRows.quests, achievements: DRIFTWOOD_FEATS }, questHost: questRows.host, questNpcs: questRows.npcs, ledger: DRIFTWOOD_LEDGER, items: { ...items, catalogue: [...items.catalogue ?? [], ...roster.items.filter(item => !(items.catalogue ?? []).some(entry => entry.id === item.id))] },
+  quests: { ...questRows.quests, achievements: DRIFTWOOD_FEATS }, questHost: questRows.host, questNpcs: questRows.npcs, ledger: DRIFTWOOD_LEDGER, items: { ...items, catalogue: [...items.catalogue ?? [], ...roster.items.filter(item => !(items.catalogue ?? []).some(entry => entry.id === item.id))],
+    // HOST-AUDIT HA14 (switch `swept`): the swords' swept melee policy is the items' own, not a `held/melee` section
+    ...(haPort('swept') ? { swept: structuredClone(nativeSwords) as unknown as NonNullable<typeof items.swept> } : {}) },
   edge: { north: row(DRIFTWOOD_EDGE_HEIGHTS.north), east: row(DRIFTWOOD_EDGE_HEIGHTS.east), south: row(DRIFTWOOD_EDGE_HEIGHTS.south), west: row(DRIFTWOOD_EDGE_HEIGHTS.west) },
   audio,
   // G164 (SHARDFILE.md socketOverWater): every entry meets the road over the lowered sea. The sea row clips the four 8 × 15 m

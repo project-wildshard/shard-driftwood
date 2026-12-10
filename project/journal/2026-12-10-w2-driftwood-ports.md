@@ -28,3 +28,12 @@ engine `plan/w2-driftwood` 9a59eb71c)
   edit to a generator moves them.
 
 At the cut: add the four to `ON` with `camps`, refresh the walk tape checkpoint and the hero.
+
+## HA14 `swept`
+
+Switch `swept`: the swords' swept melee policy (`data/nativeSwords.json`) is `combat/items` `swept`, and the
+`held/melee` section goes. The engine reads the items' policy first (`plan/w2-driftwood` db567b249). Built both ways on
+the linked scratch: the items' `swept` is byte-equal to the old section; the walk plus an 1800-tick fight by
+`creature:22` is equal every tick (26 and 26 blows); three sword taps at the nearest crab leave it at 13, 1 and 0
+health both ways. HA14's `arms` needs nothing here: `held/arms` is the held claims' look section (not deprecated), and
+`combat/items` `arms` replaces `held/slots.json`, which Driftwood doesn't ship.

@@ -4,7 +4,9 @@
 export type HaPort = 'camps' | 'views'
   // Wave 2 (lane w2-driftwood): HA10 the sea's swell, HA29 the respawn posts, S52 no `debug.expose`, HA15's camps stand
   // after the Captain's row (`standsAfter`)
-  | 'swell' | 'posts' | 'debug' | 'stands';
+  | 'swell' | 'posts' | 'debug' | 'stands'
+  // HA14: the swept melee policy on `combat/items` `swept`, no `held/melee` section
+  | 'swept';
 
 const ON: ReadonlySet<HaPort> = new Set<HaPort>();
 
