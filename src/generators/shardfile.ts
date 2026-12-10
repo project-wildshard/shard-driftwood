@@ -26,6 +26,8 @@ import { CAPTAIN_ENCOUNTER, CAPTAIN_SPAWN, CAPTAIN_SPECIES } from './declaredCap
 import type { DriftwoodSkinDeclaration } from './rows/creatureSkins';
 import type { DriftwoodGuestRows } from './guestPrograms';
 import { driftwoodDeclaredRoster } from './rows/declaredRoster';
+import { spawnGroupCamps } from '@wildshard/sdk/hostRows';
+import { haPort } from './haPorts';
 
 
 // SF46 step 1: content and the existing look stay in the declared trusted entry until the grid-ready bake lands.
@@ -58,13 +60,22 @@ const viewMemory = guests.bridge.pages * 65536 * 2;
 const roster = driftwoodDeclaredRoster(guests.returnProgram), items = driftwoodItems();
 // OF27d: the skins' files load with the library
 const skinCost = skins.files.reduce((sum, file) => ({ resident: sum.resident + file.decoded + file.gpu, compressed: sum.compressed + file.compressed }), { resident: 0, compressed: 0 });
+// HOST-AUDIT HA15 (switch `camps`, generators/haPorts.ts): each herd is one camp with a point per body (place, yaw,
+// variant, scale, seed and id kept), so no body moves or is renamed; the monkeys (perch body and home) and the Captain
+// stay rows. The population's least wind-up is the quickest creature strike, so it slows none (HD40).
+const camped = haPort('camps') ? spawnGroupCamps([CAPTAIN_SPAWN, ...roster.spawns]) : undefined;
+const strikeWindups = roster.strikes.map(strike => strike.windup).filter(windup => windup > 0);
+const population = { seed: 0, windup: { min: strikeWindups.length === 0 ? 0.05 : Math.min(...strikeWindups) } };
+const creatures = camped === undefined
+  ? { ...base.creatures, brains: [...roster.brains], spawns: [CAPTAIN_SPAWN, ...roster.spawns], perchBodies: [...roster.perchBodies] }
+  : { ...base.creatures, brains: [...roster.brains], spawns: camped.spawns, perchBodies: [...roster.perchBodies], camps: camped.camps, population };
 const declaration = {
   ...base,state:{...base.state,shared:CAPTAIN_FIELDS},
   // ONE-FORMAT OF22c2: the Drowned Captain is a declared spawn at the pool with his boss encounter (generators/declaredCaptain.ts)
   rows: { ...base.rows, loot: [LOOT], species: [CAPTAIN_SPECIES, ...roster.species], strikes: [...roster.strikes],
     // ONE-FORMAT OF27d: every kind draws its `platform.skin` look over its baked body (generators/rows/creatureSkins.ts)
     looks: [...skins.looks] },
-  creatures: { ...base.creatures, brains: [...roster.brains], spawns: [CAPTAIN_SPAWN, ...roster.spawns], perchBodies: [...roster.perchBodies] }, encounters: [CAPTAIN_ENCOUNTER],
+  creatures, encounters: [CAPTAIN_ENCOUNTER],
   sim: { ...base.sim, scripts: [] },
   navigation: navigation.navigation, files: [...navigation.files, ...fixed.files, coat, ...skins.files], critical: [...navigation.critical, ...fixed.critical],
   tiles: fixed.tiles, terrain: fixed.terrain, library: [...fixed.library, coat.hash, ...skins.library],

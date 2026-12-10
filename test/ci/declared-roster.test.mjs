@@ -34,7 +34,9 @@ async function declared() {
   // FP16b: the roster boots from server/world and the declared spawn rows.
   assert.ok(product.has('server/world'), 'Driftwood ships its declared server world');
   assert.equal(product.hasFile(NATIVE_ASSEMBLY_FILE), false, 'Driftwood ships no legacy native plan');
-  const roster = { species: shard.rows.species, spawns: shard.creatures.spawns.filter(row => row.id !== 'driftwood.captain') };
+  // HOST-AUDIT HA15: the herds are camps, a point per body under the body's own id; the monkeys stay rows
+  const points = (shard.creatures.camps ?? []).flatMap(camp => (camp.points ?? []).map(point => ({ id: point.id })));
+  const roster = { species: shard.rows.species, spawns: [...shard.creatures.spawns.filter(row => row.id !== 'driftwood.captain'), ...points] };
   return { roster, open: snapshot => createNativeHeadlessResident({ shard, assets, rapier, product }, snapshot) };
 }
 
@@ -44,7 +46,7 @@ test('driftwood-isle: the declared roster stands the keeper\'s 34 bodies with th
   try {
     const bodies = keeper.bodies.filter(body => body.kind !== 'captain');
     assert.equal(bodies.length, 34);
-    assert.deepEqual(roster.spawns.map(row => row.id), bodies.map(body => body.id));
+    assert.deepEqual(roster.spawns.map(row => row.id).sort(), bodies.map(body => body.id).sort());
     for (const body of bodies) {
       const actor = live.host.entities.get(body.id); assert.ok(actor, `${body.id} stands`);
       const species = roster.species.find(row => row.id === actor.species);
