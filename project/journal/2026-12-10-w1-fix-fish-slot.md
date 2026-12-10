@@ -25,3 +25,7 @@ Proof, on the released engine v0.1.137 (the sdk's installed engine):
   vertex is 0.7 mm off (0.9 mm at the school's scale). Nobody sees that through the water.
 - `wildshard check .`: pass; the walk tape (240 ticks) replays its checkpoint 120 exactly, so it needs no refresh.
   The curated hero was re-stamped by the build.
+
+Uploaded 0.0.18 (catalogue 19, shard file 45d18611) to staging and production, both on engine v0.1.137, with
+`camps` and `views` on. Upload's own commits (version, two hero stamps) failed in its hands on this clone's
+commit hooks, so I made them by hand and ran upload again.
