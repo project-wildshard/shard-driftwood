@@ -46,7 +46,7 @@ const back = { x: pool.x + Math.sin(pool.yaw) * (encounter.arena.radius - 4), z:
 const PHASE_NAMES = ['The Drowned Captain', 'The tide turns', 'The last stand'];
 /** The wake shell's fight as a declared `boss` encounter: arena 22 at the pool, phases at full, 0.66 and 0.33. */
 export const CAPTAIN_ENCOUNTER = { id: CAPTAIN_FIGHT, entity: CAPTAIN_ID, kind: 'boss' as const, panel: null, name: encounter.name, title: 'Of the Sealed Ring',
-  retry: 'Again', start: 'spawned' as const, capExempt: true as const, ...(haPort('wake') ? { scripted: true as const } : {}), arena: { at, radius: encounter.arena.radius }, intro: 1.7, introShort: 1.2,
+  retry: 'Again', start: 'spawned' as const, capExempt: true as const, ...(haPort('wake') ? { flags: { wake: encounter.wakeFlag, won: encounter.deadFlag } } : {}), arena: { at, radius: encounter.arena.radius }, intro: 1.7, introShort: 1.2,
   ...(haPort('posts') ? {} : { respawn: { at: [back.x, ground(back.x, back.z), back.z] as [number, number, number], yaw: pool.yaw % (2 * Math.PI) } }),
   phases: encounter.phases.map((phase, index) => ({ at: phase.at, name: PHASE_NAMES[index] ?? encounter.name, caption: PHASE_NAMES[index] ?? encounter.name,
     speed: 0, stopDistance: 0, turnRate: 0 })) };

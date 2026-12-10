@@ -1,5 +1,4 @@
 import { CAPTAIN_FIELDS } from './captainFields';
-import bossEncounter from '../data/bossEncounter.json' with { type: 'json' };
 import { driftwoodPhysics } from './physics';
 import { driftwoodGroundSampler } from './groundSampling';
 import { STRIKES as DRIFTWOOD_STRIKE_ROWS } from './strikeRows';
@@ -38,11 +37,3 @@ export const CAPTAIN_DECISION: readonly [{ readonly id: "driftwood.captain.decis
 
 const pool=physics.captain.pool;
 export const CAPTAIN_TARGETS: { targets: never[]; spots: { id: string; at: number[]; yaw: number; }[]; }={targets:[],spots:[{id:'captain.pool',at:[pool.x,driftwoodGroundSampler()(pool.x,pool.z),pool.z],yaw:pool.yaw%(2*Math.PI)}]};
-
-/** HOST-AUDIT HA18 (switch `wake`): his row on `behaviour/captainWake.as`, which also runs while his `scripted` fight waits
- *  and begins it (encounter verb 5) once the altar's `used:altar` holds, `dead:captain` does not and a player stands in his
- *  arena (an encounter row's nearest player), so the chapter's wake cue summons nothing. */
-const [row] = CAPTAIN_DECISION;
-export const CAPTAIN_WAKE_DECISION: readonly Record<string, unknown>[] = [{ ...row, source: 'behaviour/captainWake.as',
-  reads: [...row.reads, 'flag'], commands: [...row.commands, 'encounter'], flags: { wake: bossEncounter.wakeFlag, dead: bossEncounter.deadFlag },
-  state: [...row.state, { name: 'fighting', type: 'bool', default: false, scope: 'binding' }] }];

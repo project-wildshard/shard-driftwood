@@ -11,7 +11,7 @@ export type HaPort = 'camps' | 'views'
   | 'verbs'
   // HA28: the bag's five tabs as `ui/ui` tab rows at the engine's own orders, off the engine's fixed tabs
   | 'tabs'
-  // HA18: the Captain's fight is `scripted`; his decision row begins it on the altar's wake flag (encounter verb 5)
+  // HA18: the Captain's encounter names its own `flags`: the altar's flag wakes it, its win files `dead:captain`
   | 'wake';
 
 const ON: ReadonlySet<HaPort> = new Set<HaPort>();
