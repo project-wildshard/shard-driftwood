@@ -2,6 +2,8 @@
 // compare every body (place, hp, life) and the player every tick, and every blow and death. WS_ENGINE: an engine
 // checkout to run (its own sources), else the installed sdk's engine. Usage, from the shard repo:
 //   node --experimental-transform-types src/scripts/ha-port-compare.mjs <old dir> <new dir> [walk ticks] [fight body id] [fight ticks]
+// WS_TAPE=<file>: play that file's `tape` (per-tick command lists, as a recorded quest journey writes) instead of the proof
+// tape and the walk. Every world flag's set and clear is an event too.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -45,7 +47,7 @@ if (engineRoot !== undefined) {
 }
 const proof = JSON.parse(readFileSync('src/proof.json', 'utf8')).tape;
 const walk = Array.from({ length: Number(walkArg) }, (_, tick) => [{ kind: 'player', moveX: Math.sin(tick / 200), moveZ: -1, yaw: tick / 300, ...(tick % 90 === 10 ? { jump: true } : {}) }]);
-const tape = [...proof, ...walk];
+const tape = process.env.WS_TAPE ? JSON.parse(readFileSync(process.env.WS_TAPE, 'utf8')).tape : [...proof, ...walk];
 const round = n => (process.env.WS_FULL ? String(n) : n.toFixed(4));
 const snap = host => [...host.entities.entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
   .map(([id, body]) => `${id}:${round(body.position.x)},${round(body.position.y)},${round(body.position.z)}:${round(body.hp)}:${body.alive ? 1 : 0}`).join(' ');
@@ -57,6 +59,7 @@ async function trace(dir) {
     events.push(`${host.state.tick} blow ${req.source === 'env' ? 'env' : String(req.source.id)}>${target} ${round(req.amount)}${killed ? ' killed' : ''}`);
   }, host.scope);
   host.events.on('actor.died', ({ actor }) => { events.push(`${host.state.tick} died ${String(actor.id)}`); }, host.scope);
+  host.flags.onChange((name, on) => { events.push(`${host.state.tick} flag ${on ? '+' : '-'}${name}`); });
   for (const commands of tape) {
     resident.step([...commands]); bodies.push(`${host.state.tick} ${snap(host)}`); players.push(me([...host.players.values()][0]));
   }
