@@ -14,7 +14,7 @@ export type HaPort = 'camps' | 'views'
   // HA18: the Captain's encounter names its own `flags`: the altar's flag wakes it, its win files `dead:captain`
   | 'wake';
 
-const ON: ReadonlySet<HaPort> = new Set<HaPort>();
+const ON: ReadonlySet<HaPort> = new Set<HaPort>(['camps', 'views']);
 
 /** Whether a HOST-AUDIT port is switched on for this build. */
 export function haPort(port: HaPort): boolean {
