@@ -112,8 +112,9 @@ const declaration = {
   // sockets dry (dryEntries) and the four declared landings (top y = 0, the full 8 m across each socket's shard-side edge;
   // G170: the inner ends of the asphalt road decks) prove the walk off the socket. The trusted runtime consumes both rows itself (world/sea.ts, world/build.ts).
   entryways: base.entryways.map(({ edge, at, width }) => ({ edge, at, width, kind: 'socketOverWater' as const })),
-  // HOST-AUDIT HA10 (switch `swell`): the sea says its swell as data, the format's lagoon swell its `waves: true` meant
-  water: [haPort('swell') ? { id: DECLARED_SEA.id, kind: DECLARED_SEA.kind, level: DECLARED_SEA.level, swell: structuredClone(LAGOON_SWELL), dryEntries: [...DECLARED_SEA.dryEntries] }
+  // HOST-AUDIT HA10 (switch `swell`): the sea says its swell as data, the format's lagoon swell its `waves: true` meant;
+  // the flag stays, false, until HA10's D step deletes it (the format still asks for it)
+  water: [haPort('swell') ? { id: DECLARED_SEA.id, kind: DECLARED_SEA.kind, level: DECLARED_SEA.level, waves: false, swell: structuredClone(LAGOON_SWELL), dryEntries: [...DECLARED_SEA.dryEntries] }
     : { ...DECLARED_SEA, dryEntries: [...DECLARED_SEA.dryEntries] }],
   props: { ...fixed.props,
     // ONE-FORMAT OF22a3: the bake's solids are plain prop rows (data/solidRows.json, from generators/solidRows.ts), so no

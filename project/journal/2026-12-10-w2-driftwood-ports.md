@@ -37,3 +37,11 @@ the linked scratch: the items' `swept` is byte-equal to the old section; the wal
 `creature:22` is equal every tick (26 and 26 blows); three sword taps at the nearest crab leave it at 13, 1 and 0
 health both ways. HA14's `arms` needs nothing here: `held/arms` is the held claims' look section (not deprecated), and
 `combat/items` `arms` replaces `held/slots.json`, which Driftwood doesn't ship.
+
+## Swell keeps `waves: false`
+
+Codex's round 2 on the format branch: an optional `waves` broke engine main's typecheck (its water declaration reads
+the flag as required), and the format's pre-push typechecks engine main. That half left the format branch, so the
+`swell` switch writes `waves: false` beside the swell until HA10's D step deletes the field. Re-proven on all six
+switches against off (engine db567b249): swell 38400 samples `Object.is` equal; the Captain's posted retry equal; walk
+plus the herd-6 fight equal every tick, 15 and 15 blows.
