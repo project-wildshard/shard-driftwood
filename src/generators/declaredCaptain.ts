@@ -11,6 +11,7 @@ import { CAPTAIN_BODY, CAPTAIN_BRAIN } from './captainDecision';
 import { DRIFTWOOD_ENEMY_STRIKES, ENEMY_SPECIES_METADATA } from './enemySpecies';
 import { driftwoodGroundSampler } from './groundSampling';
 import { driftwoodPhysics } from './physics';
+import { haPort } from './haPorts';
 
 /** His spawn, his encounter and his decision row's actor share this id. */
 export const CAPTAIN_ID = 'driftwood.captain';
@@ -46,6 +47,17 @@ const PHASE_NAMES = ['The Drowned Captain', 'The tide turns', 'The last stand'];
 /** The wake shell's fight as a declared `boss` encounter: arena 22 at the pool, phases at full, 0.66 and 0.33. */
 export const CAPTAIN_ENCOUNTER = { id: CAPTAIN_FIGHT, entity: CAPTAIN_ID, kind: 'boss' as const, panel: null, name: encounter.name, title: 'Of the Sealed Ring',
   retry: 'Again', start: 'spawned' as const, capExempt: true as const, arena: { at, radius: encounter.arena.radius }, intro: 1.7, introShort: 1.2,
-  respawn: { at: [back.x, ground(back.x, back.z), back.z] as [number, number, number], yaw: pool.yaw % (2 * Math.PI) },
+  ...(haPort('posts') ? {} : { respawn: { at: [back.x, ground(back.x, back.z), back.z] as [number, number, number], yaw: pool.yaw % (2 * Math.PI) } }),
   phases: encounter.phases.map((phase, index) => ({ at: phase.at, name: PHASE_NAMES[index] ?? encounter.name, caption: PHASE_NAMES[index] ?? encounter.name,
     speed: 0, stopDistance: 0, turnRate: 0 })) };
+
+/** Where a player first stands (`world/spawn`, and HA29's `start` post). */
+export const START_SPAWN: { readonly x: number; readonly y: number; readonly z: number; readonly yaw: number } = { x: 0, y: 1.2, z: -194, yaw: Math.PI };
+/** A yaw in (-π, π], as a post holds it. */
+const turned = (yaw: number): number => yaw - 2 * Math.PI * Math.round(yaw / (2 * Math.PI));
+/** HOST-AUDIT HA29 (switch `posts`): the places a player stands again, as `world/waypoints` respawn posts by id: the start
+ *  (the shard's spawn) and the Captain's, at the ring's edge, so his encounter names no `respawn` of its own. */
+export function driftwoodPosts(spawn: typeof START_SPAWN = START_SPAWN): { posts: Record<string, unknown>[] } {
+  return { posts: [{ id: 'start', kind: 'respawn', at: [spawn.x, spawn.y, spawn.z], yaw: turned(spawn.yaw), start: true },
+    { id: `${CAPTAIN_FIGHT}.respawn`, kind: 'respawn', at: [back.x, ground(back.x, back.z), back.z], yaw: turned(pool.yaw % (2 * Math.PI)), encounter: CAPTAIN_FIGHT }] };
+}

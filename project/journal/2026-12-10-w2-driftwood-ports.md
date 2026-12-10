@@ -1,0 +1,30 @@
+# HOST-AUDIT Wave 2: swell, posts, no debug row, camps after the Captain (lane w2-driftwood)
+
+Wave 2 ports every remaining Driftwood row onto the generic ones, each behind a `WS_HA_PORTS` switch
+(`generators/haPorts.ts`), so main keeps building the shipped rows on sdk 0.10.5 until Wave 2's cut (format 0.110,
+engine v0.1.137, sdk 0.10.8). Four switches land here:
+
+- `swell` (HA10): the sea row carries `swell: LAGOON_SWELL` and no `waves` flag. Format 0.110 makes `waves` optional
+  (shard-format `plan/w2-format-driftwood`). The switch lives in `shardfile.ts`, not `sea.ts`: the terrain reads
+  `DECLARED_SEA` too.
+- `posts` (HA29): the shard writes `world/waypoints` itself (`driftwoodPosts`, the start and the Captain's retry post,
+  the same bytes the build wrote before) and his encounter drops `respawn`. Format 0.110 makes `respawn` optional when
+  a post names the encounter; engine `plan/w2-driftwood` `postedEncounters` reads the post.
+- `debug` (S52): the deprecated `debug.expose` plan row goes.
+- `stands` (HA15's herd 6): each herd camp says `standsAfter: driftwood.captain`, so the bodies are created in the old
+  rows' order. The engine reader (`campRoster`) is on `plan/w2-driftwood`.
+
+## Proof (linked scratch `tmp/w2-driftwood`: sharddev main on format main + pine + nalati + this lane's format branch,
+engine `plan/w2-driftwood` 9a59eb71c)
+
+- All four plus `camps` against all off: proof tape plus a 1200-tick walk plus an 1800-tick herd 6 fight, 3240 ticks,
+  35 bodies and the player equal every tick, 15 and 15 blows. Herd 0 (30 and 30 blows) and herd 7 equal too. Without
+  `stands` herd 6 still drifts (14 blows against 15, first at tick 2436), so the field is what fixes it.
+- Swell: the old sea and the new one give `Object.is`-equal heights at 64 points over 600 frames (38400 samples).
+- Retry: the Captain's retry point read from the post equals his old `respawn`, number for number; the walk is
+  unchanged.
+- Off: every section equal to a build of the parent commit. `look/map`'s `tilesHash`, `shard.json` and
+  `validation.json` move, because the build hashes the shard program's own code as the map's source identity, so any
+  edit to a generator moves them.
+
+At the cut: add the four to `ON` with `camps`, refresh the walk tape checkpoint and the hero.

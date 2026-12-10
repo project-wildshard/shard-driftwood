@@ -13,6 +13,7 @@ import type { AudioData } from '@wildshard/sdk/audio';
 import { DRIFTWOOD_EDGE_HEIGHTS } from './edges';
 import DRIFTWOOD_RUNTIME_COST from '../data/runtimeCost.json' with { type: 'json' };
 import { DECLARED_SEA, WORLD_DROP } from './sea';
+import { LAGOON_SWELL } from '@wildshard/format/waterMotion';
 import { ENTRY_LANDINGS } from './entryLandings';
 import SOLID_ROWS from '../data/solidRows.json' with { type: 'json' };
 import type { SolidRow } from './solidRows';
@@ -22,7 +23,7 @@ import { driftwoodLookMaterials } from './lookMaterials';
 import { driftwoodSkyChannels } from './skyChannels';
 import { parseClientChannels } from '@wildshard/sdk/rows';
 import captainCoat from '../data/captainCoat.json' with { type: 'json' };
-import { CAPTAIN_ENCOUNTER, CAPTAIN_SPAWN, CAPTAIN_SPECIES } from './declaredCaptain';
+import { CAPTAIN_ENCOUNTER, CAPTAIN_SPAWN, CAPTAIN_SPECIES, START_SPAWN } from './declaredCaptain';
 import type { DriftwoodSkinDeclaration } from './rows/creatureSkins';
 import type { DriftwoodGuestRows } from './guestPrograms';
 import { driftwoodDeclaredRoster } from './rows/declaredRoster';
@@ -66,11 +67,14 @@ const skinCost = skins.files.reduce((sum, file) => ({ resident: sum.resident + f
 // variant, scale, seed and id kept), so no body moves or is renamed; the monkeys (perch body and home) and the Captain
 // stay rows. The population's least wind-up is the quickest creature strike, so it slows none (HD40).
 const camped = haPort('camps') ? spawnGroupCamps([CAPTAIN_SPAWN, ...roster.spawns]) : undefined;
+// HOST-AUDIT Wave 2 (switch `stands`, format 0.110 `camps[].standsAfter`): the herds stand after the Captain's row, as
+// the rows stood them, so creation order (step order) is the old build's and herd 6's five-boar brawl lands every blow
+const standing = <Camp extends object>(camps: readonly Camp[]): Camp[] => haPort('stands') ? camps.map(camp => ({ ...camp, standsAfter: CAPTAIN_SPAWN.id })) : [...camps];
 const strikeWindups = roster.strikes.map(strike => strike.windup).filter(windup => windup > 0);
 const population = { seed: 0, windup: { min: strikeWindups.length === 0 ? 0.05 : Math.min(...strikeWindups) } };
 const creatures = camped === undefined
   ? { ...base.creatures, brains: [...roster.brains], spawns: [CAPTAIN_SPAWN, ...roster.spawns], perchBodies: [...roster.perchBodies] }
-  : { ...base.creatures, brains: [...roster.brains], spawns: camped.spawns, perchBodies: [...roster.perchBodies], camps: camped.camps, population };
+  : { ...base.creatures, brains: [...roster.brains], spawns: camped.spawns, perchBodies: [...roster.perchBodies], camps: standing(camped.camps), population };
 const declaration = {
   ...base,state:{...base.state,shared:CAPTAIN_FIELDS},
   // ONE-FORMAT OF22c2: the Drowned Captain is a declared spawn at the pool with his boss encounter (generators/declaredCaptain.ts)
@@ -105,13 +109,15 @@ const declaration = {
   // sockets dry (dryEntries) and the four declared landings (top y = 0, the full 8 m across each socket's shard-side edge;
   // G170: the inner ends of the asphalt road decks) prove the walk off the socket. The trusted runtime consumes both rows itself (world/sea.ts, world/build.ts).
   entryways: base.entryways.map(({ edge, at, width }) => ({ edge, at, width, kind: 'socketOverWater' as const })),
-  water: [{ ...DECLARED_SEA, dryEntries: [...DECLARED_SEA.dryEntries] }],
+  // HOST-AUDIT HA10 (switch `swell`): the sea says its swell as data, the format's lagoon swell its `waves: true` meant
+  water: [haPort('swell') ? { id: DECLARED_SEA.id, kind: DECLARED_SEA.kind, level: DECLARED_SEA.level, swell: structuredClone(LAGOON_SWELL), dryEntries: [...DECLARED_SEA.dryEntries] }
+    : { ...DECLARED_SEA, dryEntries: [...DECLARED_SEA.dryEntries] }],
   props: { ...fixed.props,
     // ONE-FORMAT OF22a3: the bake's solids are plain prop rows (data/solidRows.json, from generators/solidRows.ts), so no
     // `collision` host stands them; the server stands them beside the bake's ground
     colliders: [...ENTRY_LANDINGS.map((landing) => ({ id: `landing.${landing.edge}`, panel: null, initialActive: true, shapes: [{ ...landing.box }] })),
       ...SOLID_ROWS as SolidRow[]] },
-  spawn: { x: 0, y: 1.2, z: -194, yaw: Math.PI },
+  spawn: { ...START_SPAWN },
 };
 // ONE-FORMAT OF22b4: with the roster as rows the declaration passes 100,000 JSON nodes while its look graphs are inline
 // (20,000 of them). The build lowers those graphs into graph files (D74) before admission, so the declaration is checked
