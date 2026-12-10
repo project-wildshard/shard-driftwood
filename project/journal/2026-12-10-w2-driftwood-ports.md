@@ -45,3 +45,12 @@ the flag as required), and the format's pre-push typechecks engine main. That ha
 `swell` switch writes `waves: false` beside the swell until HA10's D step deletes the field. Re-proven on all six
 switches against off (engine db567b249): swell 38400 samples `Object.is` equal; the Captain's posted retry equal; walk
 plus the herd-6 fight equal every tick, 15 and 15 blows.
+
+## HA14 touch `verbs`
+
+Switch `verbs`: each sword's `equipment.ui` carries `verbs` (attack tap, heavy charge, lock toggle), written with the
+format's own `legacyTouchVerbs`, so the `items.touch-mode` repair (`ha14-item-templates`) has nothing left to fill: the
+shard's verbs equal the repair's output on the off build. `touch` stays (format keeps it required until the D step).
+The engine reads `ui.verbs` only when a row has no `touch` (`touchModeOf`), so nothing it draws moves; on engine
+db567b249 the walk plus an 1800-tick fight is equal every tick (26 and 26 blows) and three sword taps leave the crab at
+13, 1, 0 both ways.

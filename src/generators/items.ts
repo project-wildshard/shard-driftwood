@@ -1,4 +1,6 @@
+import { legacyTouchVerbs } from '@wildshard/format/itemTemplate';
 import { parseItems, type ShardItems } from '@wildshard/sdk/rows';
+import { haPort } from './haPorts';
 import { DRIFTWOOD_ITEMS } from './questInventory';
 import { DRIFTWOOD_KEPT } from './kept';
 import { DRIFTWOOD_PLAYER_GRANTS, DRIFTWOOD_WORN_GRANTS, DRIFTWOOD_WEAPON_GRANTS } from './economy';
@@ -22,4 +24,11 @@ export const DRIFTWOOD_SWORDS: { version: number; catalogue: { id: string; label
 };
 
 /** Validate the complete original authored inventory at its defining producer. */
-export function driftwoodItems(): ShardItems { return parseItems(DRIFTWOOD_SWORDS); }
+export function driftwoodItems(): ShardItems { return parseItems(haPort('verbs') ? touchVerbs(DRIFTWOOD_SWORDS) : DRIFTWOOD_SWORDS); }
+
+/** HOST-AUDIT HA14 (switch `verbs`): each sword's touch buttons as `verbs`, the ones its legacy `touch` mode meant (the
+ *  `ha14-item-templates` repair's own `legacyTouchVerbs`), so the `items.touch-mode` repair has nothing left to fill. */
+function touchVerbs(items: typeof DRIFTWOOD_SWORDS): typeof DRIFTWOOD_SWORDS {
+  return { ...items, rows: items.rows.map(row => row.equipment === undefined ? row
+    : { ...row, equipment: { ...row.equipment, ui: { ...row.equipment.ui, verbs: legacyTouchVerbs(row.equipment.ui.touch, row.equipment.ui.lockOn) } } }) };
+}
