@@ -16,7 +16,9 @@ export type HaPort = 'camps' | 'views'
   // HA7: the toon light as look/look's style preset; look/toon, the held arms and the cover name no lighting row
   | 'light';
 
-const ON: ReadonlySet<HaPort> = new Set<HaPort>(['camps', 'views']);
+// Wave 2's cut (format 0.110, engine v0.1.138, sdk 0.10.8) carries every reader. `stands` stays off: it reorders a live
+// room's bodies, so a save from a room on the live build would be refused at the level fingerprint.
+const ON: ReadonlySet<HaPort> = new Set<HaPort>(['camps', 'views', 'swell', 'posts', 'debug', 'swept', 'verbs', 'tabs', 'wake', 'light']);
 
 /** Whether a HOST-AUDIT port is switched on for this build. */
 export function haPort(port: HaPort): boolean {
