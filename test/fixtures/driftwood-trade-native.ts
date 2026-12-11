@@ -18,12 +18,18 @@ export const prepareHeadlessRuntime: PrepareHeadlessRuntime = async preparation 
     await preparation.product.json('quests/stall.json'));
   const creatures = preparation.product.section('actors/creatures').creatures;
   const species = new Map(preparation.product.section('actors/species').rows.species.map(row => [row.id, row.kind]));
+  const herdOf = (group: string | undefined): number => { const herd = /^driftwood\.herd\.(\d+)$/u.exec(group ?? '')?.[1]; return herd === undefined ? -1 : Number(herd); };
   const roster = creatures.spawns.map(row => {
     const kind = species.get(row.species);
     if (kind === undefined) throw new Error(`Trade spawn ${row.id} has no admitted species`);
-    const herd = /^driftwood\.herd\.(\d+)$/u.exec(row.group ?? '')?.[1];
-    return { id: row.id, kind, herd: herd === undefined ? -1 : Number(herd) };
+    return { id: row.id, kind, herd: herdOf(row.group) };
   });
+  // HOST-AUDIT HA15: a herd camp's points are the herd's bodies, the camp id its herd slot (the rows' old `group`).
+  for (const camp of creatures.camps ?? []) for (const point of camp.points ?? []) {
+    const kind = species.get(camp.species);
+    if (kind === undefined || point.id === undefined) throw new Error(`Trade camp ${camp.id} has no admitted species or point id`);
+    roster.push({ id: point.id, kind, herd: herdOf(camp.id) });
+  }
   return { ...plan, install: (host, context) => {
     plan.install(host, context);
     if(context.restoring)retainRestoredWalkBodies(host);

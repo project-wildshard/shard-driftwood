@@ -139,6 +139,7 @@
       "changes": "Whole original cases, numerical assertions, native replay comparisons, input/child/tape limits retained. Public defining engine imports and shard-local source paths. Optional fixed two-stage loop becomes equivalent direct named tests for exhaustive static admission.",
       "caseAdaptations": [
         "OF22b4: use the shipped declared creature rows for live bounty targets. Return to the counter along the south trail and retain the earned saves and omitted-BUY control.",
+        "HOST-AUDIT HA15 (camps, r18 on): the herds are camp points, no longer `creatures.spawns` rows, so the bounty roster also reads each herd camp's points with the camp id as the herd slot (the rows' old `group`); the same 35 bodies, kinds and herd slots. The case and every assertion are unchanged (w2-tail-pd, 2026-12-10).",
         "Node 26 (4d1676a, SDK 0.7.0) strips types natively, so the child spawn drops --experimental-transform-types; the case, its clocks and every assertion are unchanged (opus-pins, 2026-11-27)."
       ]
     },
@@ -186,7 +187,8 @@
       "changes": "Direct unchanged three-case Driftwood instantiation, defining public imports and typed native child/helpers. Deliberate provenance-guarded full-bit current-source checkpoint migration; whole historical manifest and legacy envelope preserved. No runtime filtering or automatic regoldening; C10/C11 admission/removals held.",
       "caseAdaptations": [
         "Explicit J232 current-source checkpoint migration: preserve the whole original historical manifest as a blob-bound fixture; keep all 14 ordered facts/actors, both plate-approach crab kills, original checkpoint topology and periodic ticks, and complete named-checkpoint durable ledger/reward content except declared save epoch and route clocks. Current complete raw native capture on exact5a3511aa/normal sealed producer becomes the reviewed full-bit golden; original strict regenerated hashes, payloads, replay/suffix/effects assertions and all original time/input bounds remain. No runtime filtering or automatic regoldening.",
-        "OF22: capture the admitted rope deck and current snapshot envelope. All 14 historical facts, named checkpoint profiles, 10k/20k fences and the unchanged legacy quest envelope remain checked."
+        "OF22: capture the admitted rope deck and current snapshot envelope. All 14 historical facts, named checkpoint profiles, 10k/20k fences and the unchanged legacy quest envelope remain checked.",
+        "HOST-AUDIT HA15 (camps, r18 on): the camps stand the herds before the Captain, so the recorded route's clocks move (20,389 to 20,335 ticks; crab10 at 11,008 and 11,023, lookout 6,072, captain 19,250). The 14 facts, their order and the checkpoint topology are unchanged; the r18 (0.0.18) and r20 (0.0.19) sources record the same tape and clocks. Re-recorded on Darwin, engine 0.1.138 exact source (w2-tail-pd, 2026-12-10)."
       ]
     },
     {
@@ -229,7 +231,7 @@
     },
     {
       "targetPath": "test/proof/driftwood-isle/checkpoints/manifest.json",
-      "targetBlob": "1dec145c88fa41c03b147365ddc3ea5fb9b78b57"
+      "targetBlob": "a5cf597871638eb0a95f7e5c4e32c840c557a073"
     },
     {
       "targetPath": "test/fixtures/quest-step-legacy-saves.json",
