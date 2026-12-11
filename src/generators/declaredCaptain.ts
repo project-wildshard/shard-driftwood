@@ -12,6 +12,7 @@ import { DRIFTWOOD_ENEMY_STRIKES, ENEMY_SPECIES_METADATA } from './enemySpecies'
 import { driftwoodGroundSampler } from './groundSampling';
 import { driftwoodPhysics } from './physics';
 import { haPort } from './haPorts';
+import { QUEST_SERVICES } from './questServiceEffects';
 
 /** His spawn, his encounter and his decision row's actor share this id. */
 export const CAPTAIN_ID = 'driftwood.captain';
@@ -45,7 +46,7 @@ export const CAPTAIN_SPAWN = { id: CAPTAIN_ID, species: species.id, variant: spe
 const back = { x: pool.x + Math.sin(pool.yaw) * (encounter.arena.radius - 4), z: pool.z + Math.cos(pool.yaw) * (encounter.arena.radius - 4) };
 const PHASE_NAMES = ['The Drowned Captain', 'The tide turns', 'The last stand'];
 /** The wake shell's fight as a declared `boss` encounter: arena 22 at the pool, phases at full, 0.66 and 0.33. */
-export const CAPTAIN_ENCOUNTER = { id: CAPTAIN_FIGHT, entity: CAPTAIN_ID, kind: 'boss' as const, panel: null, name: encounter.name, title: 'Of the Sealed Ring',
+export const CAPTAIN_ENCOUNTER = { id: CAPTAIN_FIGHT, entity: CAPTAIN_ID, kind: 'boss' as const, panel: haPort('panel') ? `${CAPTAIN_FIGHT}.bar` : null, name: encounter.name, title: 'Of the Sealed Ring',
   retry: 'Again', start: 'spawned' as const, capExempt: true as const, ...(haPort('wake') ? { flags: { wake: encounter.wakeFlag, won: encounter.deadFlag } } : {}), arena: { at, radius: encounter.arena.radius }, intro: 1.7, introShort: 1.2,
   ...(haPort('posts') ? {} : { respawn: { at: [back.x, ground(back.x, back.z), back.z] as [number, number, number], yaw: pool.yaw % (2 * Math.PI) } }),
   phases: encounter.phases.map((phase, index) => ({ at: phase.at, name: PHASE_NAMES[index] ?? encounter.name, caption: PHASE_NAMES[index] ?? encounter.name,
@@ -60,4 +61,19 @@ const turned = (yaw: number): number => yaw - 2 * Math.PI * Math.round(yaw / (2 
 export function driftwoodPosts(spawn: typeof START_SPAWN = START_SPAWN): { posts: Record<string, unknown>[] } {
   return { posts: [{ id: 'start', kind: 'respawn', at: [spawn.x, spawn.y, spawn.z], yaw: turned(spawn.yaw), start: true },
     { id: `${CAPTAIN_FIGHT}.respawn`, kind: 'respawn', at: [back.x, ground(back.x, back.z), back.z], yaw: turned(pool.yaw % (2 * Math.PI)), encounter: CAPTAIN_FIGHT }] };
+}
+
+/** A chapter cue's toast and sting, from the quest services the wake file's cues commit. */
+function cueEffects(id: string): { toast?: string; sting?: 'pickup' | 'death' | 'chunk' | 'dawn' } {
+  const effects = QUEST_SERVICES.actions.find(action => action.id === id)?.effects;
+  if (effects === undefined) throw new Error(`Missing chapter cue effects: ${id}`);
+  const toast = effects.find(effect => effect.kind === 'toast'), sting = effects.find(effect => effect.kind === 'sting');
+  return { ...(toast === undefined ? {} : { toast: toast.text }), ...(sting === undefined ? {} : { sting: sting.name }) };
+}
+/** HOST-AUDIT HA19 (switch `panel`): his fight's own `ui` boss panel draws the bar the chapter's wake file drew: his name
+ *  card and retry with no lines, no phase captions, no weapons held through his intro; summoned (the altar arms him) it
+ *  says the wake cue's toast and the combat score at 1, won the dead cue's toast and its sting. */
+export function captainPanel(): Record<string, unknown> {
+  return { kind: 'bossPanel', id: `${CAPTAIN_FIGHT}.bar`, encounter: CAPTAIN_FIGHT, name: encounter.name, title: '', retry: '', captions: false, lock: false,
+    on: { summoned: { ...cueEffects('captain-wake'), combat: 1 }, won: cueEffects('captain-dead') } };
 }

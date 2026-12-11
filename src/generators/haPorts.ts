@@ -14,7 +14,14 @@ export type HaPort = 'camps' | 'views'
   // HA18: the Captain's encounter names its own `flags`: the altar's flag wakes it, its win files `dead:captain`
   | 'wake'
   // HA7: the toon light as look/look's style preset; look/toon, the held arms and the cover name no lighting row
-  | 'light';
+  | 'light'
+  // HA19 (Wave 3, page side): the Captain's bar, his wake and dead toasts, the combat score and the sting from his
+  // encounter's own `ui` boss panel; the quest page runs the chapter director itself and reads no wake file
+  | 'panel'
+  // HA19 (Wave 3, server side, needs `panel`): the server's chapter names no wake row, and `quests/wake-boss.json` goes
+  | 'unwake'
+  // HA19 (Wave 3): the gull guide as the quest table's `placeGuides` row, off discovery's `guide` and the page's guide system
+  | 'gulls';
 
 // Wave 2's cut (format 0.110, engine v0.1.138, sdk 0.10.8) carries every reader. `stands` stays off: it reorders a live
 // room's bodies, so a save from a room on the live build would be refused at the level fingerprint.

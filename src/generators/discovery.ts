@@ -1,3 +1,4 @@
+import pageComposition from '../data/questPageComposition.json' with { type: 'json' };
 /** Existing named-place discovery rows and guide thresholds; native POI resolution and guide clocks stay trusted. */
 interface PlaceDef { id: string; label: string; completeLabel: string; at: { poi: 'world' | 'hut' | 'lookout' | 'wreck' | 'shrine' | 'cave' | 'pier'; x: number; z: number; anchor?: string }; r: number }
 
@@ -29,3 +30,9 @@ export const GUIDE = {
   /** seconds before trying again when no gull could fly (all busy / none far enough to borrow) */
   retry: 8,
 } as const;
+
+/** HOST-AUDIT HA19 (switch `gulls`): the gull guide as the quest table's `placeGuides` row: the same thresholds, and only
+ *  while the player stands at or below the quest page's guide height. The flock view reads its asks by the row's source. */
+export const GULL_GUIDE = { id: 'gulls', ...GUIDE, below: pageComposition.guideHeight } as const;
+/** Where the page lends the gull guide's asks (engine `quest/placeGuides.ts`). */
+export const GULL_GUIDE_SOURCE = `quest.placeGuides.${GULL_GUIDE.id}`;

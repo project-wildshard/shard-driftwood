@@ -24,12 +24,13 @@ import { driftwoodSkyChannels } from './skyChannels';
 import { parseClientChannels } from '@wildshard/sdk/rows';
 import captainCoat from '../data/captainCoat.json' with { type: 'json' };
 import nativeSwords from '../data/nativeSwords.json' with { type: 'json' };
-import { CAPTAIN_ENCOUNTER, CAPTAIN_SPAWN, CAPTAIN_SPECIES, START_SPAWN } from './declaredCaptain';
+import { CAPTAIN_ENCOUNTER, CAPTAIN_SPAWN, CAPTAIN_SPECIES, START_SPAWN, captainPanel } from './declaredCaptain';
 import type { DriftwoodSkinDeclaration } from './rows/creatureSkins';
 import type { DriftwoodGuestRows } from './guestPrograms';
 import { driftwoodDeclaredRoster } from './rows/declaredRoster';
 import { spawnGroupCamps } from '@wildshard/sdk/hostRows';
 import { haPort } from './haPorts';
+import { GULL_GUIDE } from './discovery';
 import { STYLE_LIGHT, toonLightStyle } from './toonLight';
 import { FLOCK_PAGES } from './flockViews';
 
@@ -83,7 +84,7 @@ const declaration = {
   rows: { ...base.rows, loot: [LOOT], species: [CAPTAIN_SPECIES, ...roster.species], strikes: [...roster.strikes],
     // ONE-FORMAT OF27d: every kind draws its `platform.skin` look over its baked body (generators/rows/creatureSkins.ts)
     looks: [...skins.looks] },
-  creatures, encounters: [CAPTAIN_ENCOUNTER],
+  creatures, encounters: [CAPTAIN_ENCOUNTER], ...(haPort('panel') ? { ui: [captainPanel()] } : {}),
   sim: { ...base.sim, scripts: [] },
   navigation: navigation.navigation, files: [...navigation.files, ...fixed.files, coat, ...skins.files], critical: [...navigation.critical, ...fixed.critical],
   tiles: fixed.tiles, terrain: fixed.terrain, library: [...fixed.library, coat.hash, ...skins.library],
@@ -104,7 +105,7 @@ const declaration = {
     samplers: { [coat.hash]: { wrap: 'repeat' } }, ...(STYLE_LIGHT ? { style: toonLightStyle() } : {}) }, // HA7 (switch `light`)
   runtime: { kind: 'client-plan', cost: DRIFTWOOD_RUNTIME_COST, binds: ['state', 'quests', 'ledger', 'items', 'spawns', 'modes', 'props', 'terrain', 'movers', 'loot', 'clientChannels'], spawns: { ...DRIFTWOOD_SPAWNS, bosses: [] } }, // OF22c2: his declared spawn is his one body
   clientChannels: [...parseClientChannels(driftwoodSkyChannels()), ...NPC_FOCUS_PROGRAMS],
-  quests: { ...questRows.quests, achievements: DRIFTWOOD_FEATS }, questHost: questRows.host, questNpcs: questRows.npcs, ledger: DRIFTWOOD_LEDGER, items: { ...items, catalogue: [...items.catalogue ?? [], ...roster.items.filter(item => !(items.catalogue ?? []).some(entry => entry.id === item.id))],
+  quests: { ...questRows.quests, achievements: DRIFTWOOD_FEATS, ...(haPort('gulls') ? { placeGuides: [GULL_GUIDE] } : {}) }, questHost: questRows.host, questNpcs: questRows.npcs, ledger: DRIFTWOOD_LEDGER, items: { ...items, catalogue: [...items.catalogue ?? [], ...roster.items.filter(item => !(items.catalogue ?? []).some(entry => entry.id === item.id))],
     // HOST-AUDIT HA14 (switch `swept`): the swords' swept melee policy is the items' own, not a `held/melee` section
     ...(haPort('swept') ? { swept: structuredClone(nativeSwords) as unknown as NonNullable<typeof items.swept> } : {}) },
   edge: { north: row(DRIFTWOOD_EDGE_HEIGHTS.north), east: row(DRIFTWOOD_EDGE_HEIGHTS.east), south: row(DRIFTWOOD_EDGE_HEIGHTS.south), west: row(DRIFTWOOD_EDGE_HEIGHTS.west) },

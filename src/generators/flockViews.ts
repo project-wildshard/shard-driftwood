@@ -1,4 +1,6 @@
 import { GULL_FLOCK } from './gullsLook';
+import { haPort } from './haPorts';
+import { GULL_GUIDE_SOURCE } from './discovery';
 import { FISH_DRAW, FISH_FLOCK } from './fishDraw';
 import { WORLD_GULL_PERCHES } from './staticWorld';
 import { FIXED_DRAW_ROWS } from './modelFiles';
@@ -24,7 +26,8 @@ export const FLOCK_VIEWS: readonly FlockView[] = [
   { row: FISH_FLOCK.row, perches: [], lookYaw: FISH_DRAW.yaw, draw: 'driftwood.fish', cue: null },
 ];
 /** the guide's system id: the quest page lends its place-guide requests to view programs under it */
-export const FLOCK_GUIDE_SOURCE = 'shard.driftwood-isle.installGullGuide';
+// HOST-AUDIT HA19 (switch `gulls`): the quest table's place guide lends its asks under its own source
+export const FLOCK_GUIDE_SOURCE: string = haPort('gulls') ? GULL_GUIDE_SOURCE : 'shard.driftwood-isle.installGullGuide';
 /** the ground grid the guide's clearance samples: every second post of the island's 500 m terrain (3.9 m cells) */
 export const FLOCK_GROUND = { x0: -250, z0: -250, step: 500 / 128, nx: 129, nz: 129 } as const;
 /** the module's fixed memory (its IO, the baked ground grid and the flocks' state) */

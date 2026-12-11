@@ -1,5 +1,6 @@
 import { serverBlob, type NativeAssemblyPlan, type ServerBlob } from '@wildshard/sdk/blobs';
 import { NATIVE_ASSEMBLY_DATA_SCHEMA } from '@wildshard/format/nativeAssembly';
+import { haPort } from './haPorts';
 import mixedPopulation from '../data/mixedPopulation.json' with { type: 'json' };
 import nativePopulationPolicy from '../data/nativePopulationPolicy.json' with { type: 'json' };
 import questKillSteps from '../data/questKillSteps.json' with { type: 'json' };
@@ -60,11 +61,16 @@ function driftwoodNativeAssembly(inputs: ReturnType<typeof nativeInputs>): Nativ
     features: [] };
 }
 
+// HOST-AUDIT HA19: with no wake row the page reads no wake file either, so `unwake` rides on `panel`
+const UNWAKE = haPort('unwake');
+if (UNWAKE && !haPort('panel')) throw new Error('HA19: unwake needs panel (the page reads the wake file without it)');
+
 /** FORMAT-PRUNE FP16 (ONE-FORMAT OF17b3): the quest family's rows, in install order, as the `server/quest` section holds them. */
 export function driftwoodQuestServer(): { version: 1; hosts: NativeAssemblyPlan['features'] } {
   const quest = driftwoodNativeInputs().nativeQuest;
   return { version: 1, hosts: [
-    { host: 'quest.chapter', id: quest.reward.director, rows: { file: 'quests/chapter-director.json' }, wake: { file: 'quests/wake-boss.json' }, reward: quest.reward.channels },
+    // HOST-AUDIT HA19 (switch `unwake`): the Captain's fight names its own flags and the page draws its panel, so no wake row
+    { host: 'quest.chapter', id: quest.reward.director, rows: { file: 'quests/chapter-director.json' }, ...(UNWAKE ? {} : { wake: { file: 'quests/wake-boss.json' } }), reward: quest.reward.channels },
     { host: 'quest.kill-steps', rows: { file: 'server/kill-steps.json' }, counters: { file: 'quests/achievements.json' } }, { host: 'quest.body-scripts' },
     { host: 'quest.composition', table: { file: 'quests/interaction-source.json', path: ['constants', 'interact'] }, rows: { file: 'server/quest-policy.json' }, spots: { file: 'server/quest-spots.json' }, readSpots: true,
       counters: { file: 'quests/achievements.json' }, nativeFeats: true, props: { file: 'server/quest-props.json' }, restoring: true }] };
