@@ -16,3 +16,10 @@ export function driftwoodMoverOwners(): {
     { id: 'driftwood.bridge', kind: 'chain', owner: 'bridge.deck' },
   ] };
 }
+
+/** HOST-AUDIT HA13 (switch `movers`, haPorts.ts): each mover row names the owner it poses (`view`, format 0.112), where the
+ *  `world.movers` plan row bound them by id; the plan row goes. */
+export function withMoverViews<Row extends { readonly id: string }>(movers: readonly Row[]): (Row & { view: object })[] {
+  const byId = new Map<string, object>(driftwoodMoverOwners().bindings.map(({ id, ...view }): [string, object] => [id, view]));
+  return movers.map(row => { const view = byId.get(row.id); if (view === undefined) throw new Error(`Mover ${row.id} has no owner`); return { ...row, view }; });
+}
