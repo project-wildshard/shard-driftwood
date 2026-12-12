@@ -30,8 +30,9 @@ export type HaPort = 'camps' | 'views'
   | 'bodies';
 
 // Wave 2's cut (format 0.110, engine v0.1.138, sdk 0.10.8) carries every reader. `stands` stays off: it reorders a live
-// room's bodies, so a save from a room on the live build would be refused at the level fingerprint.
-const ON: ReadonlySet<HaPort> = new Set<HaPort>(['camps', 'views', 'swell', 'posts', 'debug', 'swept', 'verbs', 'tabs', 'wake', 'light']);
+// room's bodies, so a save from a room on the live build would be refused at the level fingerprint. Z1 (sdk 0.10.10,
+// format 0.111) adds `unplace`; `panel`, `unwake` and `gulls` wait for format 0.112 (Z2).
+const ON: ReadonlySet<HaPort> = new Set<HaPort>(['camps', 'views', 'swell', 'posts', 'debug', 'swept', 'verbs', 'tabs', 'wake', 'light', 'unplace']);
 
 /** Whether a HOST-AUDIT port is switched on for this build. */
 export function haPort(port: HaPort): boolean {
