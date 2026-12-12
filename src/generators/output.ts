@@ -144,7 +144,7 @@ const placements = emitNamedBlobs([nameBlob('actors/page-life.json', 'json', new
   nameBlob('quests/services.json', 'json', new TextEncoder().encode(encodeCanonicalJson(parseQuestServiceActions(QUEST_SERVICES)))),
   nameBlob('quests/story.json', 'json', new TextEncoder().encode(encodeCanonicalJson(PAGE_STORY))),
   nameBlob('quests/achievements.json', 'json', new TextEncoder().encode(encodeCanonicalJson(parseAchievementCounterData(counterRows)))),nameBlob('quests/discovery.json', 'json', new TextEncoder().encode(encodeCanonicalJson({ places: DRIFTWOOD_PLACES, ...(haPort('gulls') ? {} : { guide: GUIDE }), glassCount: SEA_GLASS_COUNT, shardFlags: SHARD_FLAGS }))),
-  nameBlob('sim/enemy-placement.json', 'json', new TextEncoder().encode(encodeCanonicalJson(placed))),
+  ...(haPort('unplace') ? [] : [nameBlob('sim/enemy-placement.json', 'json', new TextEncoder().encode(encodeCanonicalJson(placed)))]),
   ].filter(row => !PAGE_LIFE_FILES.has(row.file.name ?? '')));
 /** HOST-AUDIT HA19: the quest page's rows with the Wave 3 switches. `panel`: the page runs the chapter director itself
  *  (`files.director`) and reads no wake file (the fight's `ui` panel draws the bar and says its moments); `gulls`: the

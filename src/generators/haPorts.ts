@@ -21,7 +21,10 @@ export type HaPort = 'camps' | 'views'
   // HA19 (Wave 3, server side, needs `panel`): the server's chapter names no wake row, and `quests/wake-boss.json` goes
   | 'unwake'
   // HA19 (Wave 3): the gull guide as the quest table's `placeGuides` row, off discovery's `guide` and the page's guide system
-  | 'gulls';
+  | 'gulls'
+  // HA15 (Z1, `population.files` part): the camps stand the herds, so `sim/enemy-placement.json` goes (no engine or page
+  // reader names it). `sim/returns.json` and `poses/monkey.json` stay until a camp `perch` point carries them.
+  | 'unplace';
 
 // Wave 2's cut (format 0.110, engine v0.1.138, sdk 0.10.8) carries every reader. `stands` stays off: it reorders a live
 // room's bodies, so a save from a room on the live build would be refused at the level fingerprint.
