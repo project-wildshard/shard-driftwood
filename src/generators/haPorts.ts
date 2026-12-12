@@ -24,7 +24,10 @@ export type HaPort = 'camps' | 'views'
   | 'gulls'
   // HA15 (Z1, `population.files` part): the camps stand the herds, so `sim/enemy-placement.json` goes (no engine or page
   // reader names it). `sim/returns.json` and `poses/monkey.json` stay until a camp `perch` point carries them.
-  | 'unplace';
+  | 'unplace'
+  // HA19 (`quest.body-scripts`): the engine stands the tide barrel's body scripts from `sim/bodies` and the shard-bound
+  // `sim/scripts` row alone, at the host's place, so the quest family names no body-scripts row (needs the engine reader)
+  | 'bodies';
 
 // Wave 2's cut (format 0.110, engine v0.1.138, sdk 0.10.8) carries every reader. `stands` stays off: it reorders a live
 // room's bodies, so a save from a room on the live build would be refused at the level fingerprint.

@@ -71,7 +71,9 @@ export function driftwoodQuestServer(): { version: 1; hosts: NativeAssemblyPlan[
   return { version: 1, hosts: [
     // HOST-AUDIT HA19 (switch `unwake`): the Captain's fight names its own flags and the page draws its panel, so no wake row
     { host: 'quest.chapter', id: quest.reward.director, rows: { file: 'quests/chapter-director.json' }, ...(UNWAKE ? {} : { wake: { file: 'quests/wake-boss.json' } }), reward: quest.reward.channels },
-    { host: 'quest.kill-steps', rows: { file: 'server/kill-steps.json' }, counters: { file: 'quests/achievements.json' } }, { host: 'quest.body-scripts' },
+    { host: 'quest.kill-steps', rows: { file: 'server/kill-steps.json' }, counters: { file: 'quests/achievements.json' } },
+    // HOST-AUDIT HA19 (switch `bodies`): the engine stands the body scripts from their sections, at this row's place
+    ...(haPort('bodies') ? [] : [{ host: 'quest.body-scripts' } as const]),
     { host: 'quest.composition', table: { file: 'quests/interaction-source.json', path: ['constants', 'interact'] }, rows: { file: 'server/quest-policy.json' }, spots: { file: 'server/quest-spots.json' }, readSpots: true,
       counters: { file: 'quests/achievements.json' }, nativeFeats: true, props: { file: 'server/quest-props.json' }, restoring: true }] };
 }

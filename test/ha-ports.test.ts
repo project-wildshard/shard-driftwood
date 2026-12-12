@@ -12,7 +12,17 @@ test('a port outside ON is off until WS_HA_PORTS names it for a proof build; the
   for (const port of ['camps', 'views', 'swell', 'posts', 'debug', 'swept', 'verbs', 'tabs', 'wake', 'light'] as const) expect(haPort(port), port).toBe(true);
   expect(haPort('stands')).toBe(false);
   // HA19 (Wave 3, built ahead): the Captain's panel, the server's wake row gone, the gull guide's row; off until the cut
-  for (const port of ['panel', 'unwake', 'gulls'] as const) expect(haPort(port), port).toBe(false);
+  for (const port of ['panel', 'unwake', 'gulls', 'bodies'] as const) expect(haPort(port), port).toBe(false);
   process.env['WS_HA_PORTS'] = 'views, stands';
   expect(haPort('stands')).toBe(true);
+});
+
+test('switch bodies: the quest family names no body-scripts row, every other row in its place', async () => {
+  const { driftwoodQuestServer } = await import('../src/generators/nativeServer');
+  delete process.env['WS_HA_PORTS'];
+  const base = driftwoodQuestServer().hosts.map(row => row.host);
+  process.env['WS_HA_PORTS'] = 'bodies';
+  const bodies = driftwoodQuestServer().hosts.map(row => row.host);
+  expect(base).toContain('quest.body-scripts');
+  expect(bodies).toEqual(base.filter(host => host !== 'quest.body-scripts'));
 });
