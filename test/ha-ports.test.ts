@@ -12,9 +12,8 @@ test('a port outside ON is off until WS_HA_PORTS names it for a proof build; the
   for (const port of ['camps', 'views', 'swell', 'posts', 'debug', 'swept', 'verbs', 'tabs', 'wake', 'light'] as const) expect(haPort(port), port).toBe(true);
   expect(haPort('stands')).toBe(false);
   // Z1 (sdk 0.10.10) put `unplace` on; Z2 (sdk 0.10.11, engine 0.1.144 reads them) the Captain's panel, the server's wake
-  // row gone, the gull guide's row and the body scripts. `movers` waits for the engine that serves its save fix
-  for (const port of ['unplace', 'panel', 'unwake', 'gulls', 'bodies'] as const) expect(haPort(port), port).toBe(true);
-  expect(haPort('movers')).toBe(false);
+  // row gone, the gull guide's row and the body scripts. `movers` joined on engine v0.1.145, which serves its save fix
+  for (const port of ['unplace', 'panel', 'unwake', 'gulls', 'bodies', 'movers'] as const) expect(haPort(port), port).toBe(true);
   process.env['WS_HA_PORTS'] = 'views, stands';
   expect(haPort('stands')).toBe(true);
 });
