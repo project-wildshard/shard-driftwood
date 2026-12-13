@@ -1,9 +1,9 @@
 {
   "driftwood-isle": {
-    "version": "0.0.23",
-    "revision": 24,
-    "hash": "3a2219b164b46d83c4257a7a8211e36c2c5a1afe1918df396f2172492b612908",
-    "channel": "prod",
-    "commit": "9f0daffb8874ac1c882c8d7ba9f3f2237c6069c7"
+    "version": "0.0.24",
+    "revision": 25,
+    "hash": "2b9930b3585faafa3595100a85e71b1f01c3329ec18475d1b8461cf8875bcdd4",
+    "channel": "staging",
+    "commit": "90ab36a497d66ad0ae58564407706e12fb4b1022"
   }
 }
