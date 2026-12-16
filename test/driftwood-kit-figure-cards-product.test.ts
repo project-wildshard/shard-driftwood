@@ -3,13 +3,12 @@ import * as v from 'valibot';
 import { QuestFigureSchema } from '@wildshard/format/questFigures';
 import { driftwoodKitFigureCards } from '../src/generators/kitFigureCards';
 import { driftwoodQuestFigures } from '../src/generators/questFigures';
-import { BOOK_FILES, BOOK_SECTIONS } from '../src/generators/bookFiles';
 import inventory from '../src/data/fixedGeometry.json' with { type: 'json' };
 
 test('the cold kit card keeps the live bindings but its original Explorer origin and fire', () => {
   const rows = driftwoodKitFigureCards(), card = rows.cards['castaway'], live = driftwoodQuestFigures().figures[0];
   if (live === undefined || card === undefined) throw new Error('Missing castaway card');
-  expect(rows.catalogue).toBe(BOOK_FILES.catalogue); expect(rows.draws).toBe(BOOK_SECTIONS.book);
+  expect(rows.catalogue).toBe('people/catalogue.json'); expect(rows.draws).toBe('models/island-library');
   expect(card.model).toEqual({ id: 'driftwood-isle/castaway', name: 'Wendell, the castaway', category: 'people', pipeline: 'code',
     file: 'src/shards/driftwood-isle/generators/kitFigureCards.ts', surface: 'flesh', defaults: {} });
   expect(v.parse(QuestFigureSchema, card.figure)).toEqual({ ...live,

@@ -11,7 +11,6 @@ import { OCEAN, JETTIES, BRIDGE } from './worldSites';
 import { driftwoodWorldEntry } from './worldEntry';
 import { driftwoodRopeDeckSite } from './ropeDeckSite';
 import cove from '../data/coveComposition.json' with { type: 'json' };
-import { SCENE_FILES } from './sceneFiles';
 
 export const WORLD_ASSEMBLY: { ocean: typeof OCEAN; bridge: { a: [number, number]; b: [number, number]; sag: number; }; piers: { id: string; label: string; }[]; } = { ocean: OCEAN, bridge: BRIDGE,
   piers: [{ id: 'piers.world-0', label: 'Pier' }, ...JETTIES.map((_, i) => ({ id: `piers.world-${i + 1}`, label: `Jetty ${i + 1}` }))] };
@@ -33,7 +32,7 @@ const entry = (id: string, label: string, published: { object?: { as: 'group' | 
   { kind: 'site', id: 'hut', label: 'Hut', model: 'hut', choice: 'world' }, { kind: 'site', id: 'lookout', label: 'Lookout', model: 'lookout', choice: 'world' },
   entry('wreck', 'Wreck', { object: { as: 'group', part: 'wreck.root' }, floor: 'wreck.ship' }),
   { kind: 'site', id: 'shrine', label: 'Shrine', model: 'shrine', choice: 'world', life: {
-    file: SCENE_FILES.buildingLife, root: 'shrine.root', cloud: { draw: 'shrineFireflies', look: FIREFLY_LOOK,
+    file: 'world/building-life.json', root: 'shrine.root', cloud: { draw: 'shrineFireflies', look: FIREFLY_LOOK,
       pose: { seeds: false, name: 'shrine-fireflies', at: { point: 'shrine.root', offset: [0, shrineBake.world.baseY, 0] }, parent: 'shrine.root',
         center: [0, shrineBake.world.terrace - shrineBake.world.baseY, 0], radius: 18, order: 4 } } } }, ...jetties.map(({ id, label }) => ({ kind: 'place', id, label })),
   entry('bushes', 'Bushes', { object: { as: 'mesh', part: 'hibiscus.mesh' } }),
@@ -42,7 +41,7 @@ const entry = (id: string, label: string, published: { object?: { as: 'group' | 
   { kind: 'rope-deck', id: 'bridge', label: 'Rope bridge', site: driftwoodRopeDeckSite(), span: BRIDGE },
   entry('seabed', 'Seabed', { object: { as: 'mesh', part: 'reef.mesh' } }),
   entry('cove', 'Cove', { object: { as: 'group', part: cove.root } }), entry('palms', 'Palms', { object: { as: 'mesh', part: 'palms.mesh' } }),
-  { kind: 'streamed-cover', id: 'cover', label: 'Ground cover', rows: authoredCover.GROUND_COVER, file: SCENE_FILES.cover, placement: 'foliage.logs',
+  { kind: 'streamed-cover', id: 'cover', label: 'Ground cover', rows: authoredCover.GROUND_COVER, file: 'world/cover-composition.json', placement: 'foliage.logs',
     draws: fixedGeometry.groups.cover, object: 'driftwood.cover', system: 'shard.driftwood.cover' },
   { kind: 'rope-chain', id: 'bridge.deck', label: 'Bridge physics and paths', deck: 'bridge', capture: 'shard.driftwood.bridge.capture' },
   entry('smallRocks', 'Small rocks', { object: { as: 'mesh', part: 'rocks.small' } })] };
