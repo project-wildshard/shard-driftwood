@@ -175,7 +175,7 @@ export const output: { blobs: { name: string; kind: string; source: string; }[];
 /** Complete layout-dependent rows from the owned fixed facts, before binary banks join. */
 export function driftwoodOutputRows(layouts: DriftwoodFixedLayouts, facts: DriftwoodIslandFacts, guests: DriftwoodGuestRows): typeof output {
   const questFiles = emitNamedBlobs([...questComposition(layouts), ...driftwoodPlacementPages(layouts).files]);
-  const directorFiles = emitNamedBlobs([directorComposition(guests), ...returnComposition(guests)]);
+  const directorFiles = emitNamedBlobs([directorComposition(guests), ...haPort('creatures') ? [] : returnComposition(guests)]);
   const placedFiles = [...output.namedFiles, ...directorFiles.files].sort((a, b) => (a.name ?? '') < (b.name ?? '') ? -1 : (a.name ?? '') > (b.name ?? '') ? 1 : 0);
   const placedAssets = new Map([...output.assets, ...directorFiles.assets].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
   return { ...output, platform: emitPlatformSections(platformRows(undefined, layouts, facts, guests)),

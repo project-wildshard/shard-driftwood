@@ -59,7 +59,10 @@ function questPartValues(): Record<string, unknown> {
  *  gull guide is the quest table's place guide, so the page names no guide system or height. */
 function haPagePorts(rows: typeof pageComposition): Record<string, unknown> {
   const { encounter: _encounter, ...files } = rows.files, { guide: _guide, ...systems } = rows.systems, { guideHeight: _height, ...rest } = rows;
-  return { ...(haPort('gulls') ? { ...rest, systems } : rows), ...(haPort('panel') ? { files: { ...files, director: 'quests/chapter-director.json' } } : {}) };
+  // HA15 (`creatures`): no returns file, so the page names none
+  const { returns: _returns, ...unreturned } = files, { returns: _rowReturns, ...rowFiles } = rows.files;
+  const paged = haPort('creatures') ? unreturned : files;
+  return { ...(haPort('gulls') ? { ...rest, systems } : rows), ...(haPort('panel') ? { files: { ...paged, director: 'quests/chapter-director.json' } } : haPort('creatures') ? { files: rowFiles } : {}) };
 }
 /** The page composition's rows, as its file holds them (the off shape). */
 export function driftwoodPageRows(layouts: DriftwoodFixedLayouts): ReturnType<typeof questPageCompositionRows> {
