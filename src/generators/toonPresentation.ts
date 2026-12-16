@@ -32,3 +32,25 @@ export const TOON_LOOK: ReturnType<typeof parseToonLook> = parseToonLook({
     clouds: { look: SKY_CLOUD_LOOK, order: -15, puffs, detail: 2 }, midday: { zenith: MIDDAY_SKY_ROWS.zenith, horizon: MIDDAY_SKY_ROWS.horizon, cloudLit: MIDDAY_SKY_ROWS.cloudLit, sunGlow: MIDDAY_SKY_ROWS.sunGlow },
     environment: { near: 1, far: 3000 }, crisp: 1 },
 });
+
+/** HOST-AUDIT HA7 (lane ha7-5, switch `looks`): the toon section's rest as `look/look` rows (format 0.118): its fog and
+ *  shadow rig on the style, its ground, and its sky (the day is the `world/days` row's) as the backdrop. With the
+ *  switch on, the build writes these and no look/toon. */
+export const TOON_SECTION = !LOOK_DAY_ROW;
+
+/** The look rows the switch writes (undefined when off): the same values the section holds. */
+export function toonLookRows(): { fog: typeof TOON_LOOK.fog; shadows: typeof TOON_LOOK.shadows; ground: typeof TOON_LOOK.ground; backdrop: Omit<typeof TOON_LOOK.sky, 'day' | 'cycleSeconds'> } | undefined {
+  if (TOON_SECTION) return undefined;
+  const { fog, shadows, ground, sky } = structuredClone(TOON_LOOK);
+  const { day: _day, cycleSeconds: _cycle, ...backdrop } = sky;
+  return { fog, shadows, ground, backdrop };
+}
+
+/** The declaration as the pinned format (0.112) parses it: the toon look rows (format 0.118) held out, as Nalati's
+ *  `parseLowered` holds its lowered rows. The build hands the rows on unchanged. */
+export function withoutToonRows<Declaration extends { readonly look: object }>(declaration: Declaration): Declaration {
+  if (TOON_SECTION) return declaration;
+  const { ground: _ground, backdrop: _backdrop, style, ...look } = declaration.look as { ground?: unknown; backdrop?: unknown; style?: { fog?: unknown; shadows?: unknown } };
+  const { fog: _fog, shadows: _shadows, ...kept } = style ?? {};
+  return { ...declaration, look: { ...look, ...(style === undefined ? {} : { style: kept }) } };
+}
