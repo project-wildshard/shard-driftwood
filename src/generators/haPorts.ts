@@ -30,7 +30,11 @@ export type HaPort = 'camps' | 'views'
   | 'bodies'
   // HA13 (G1): each `world/movers` row names the owner it poses (`view`), so the `world.movers` plan row goes. Needs
   // format 0.112 and its engine reader.
-  | 'movers';
+  | 'movers'
+  // HA15 (lane ha15): `sim/returns.json` and `poses/monkey.json` go. No server host reads either (the server's returns are
+  // the camps' respawns and the return-scripts module; the perch bodies are `actors/creatures` `perchBodies`): the page
+  // read the returns only to hold their rules for the debug view, and nothing read the monkey file
+  | 'creatures';
 
 // Wave 2's cut (format 0.110, engine v0.1.138, sdk 0.10.8) carries every reader. `stands` stays off: it reorders a live
 // room's bodies, so a save from a room on the live build would be refused at the level fingerprint. Z1 (sdk 0.10.10,

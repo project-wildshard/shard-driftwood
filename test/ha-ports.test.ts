@@ -27,3 +27,12 @@ test('switch bodies: the quest family names no body-scripts row, every other row
   expect(hosts).not.toContain('quest.body-scripts');
   expect(hosts).toContain('quest.chapter');
 });
+
+test('switch creatures (HA15): off until the upload; on, the page names no returns file and no return files ship', async () => {
+  delete process.env['WS_HA_PORTS'];
+  expect(haPort('creatures')).toBe(false);
+  const { returnComposition } = await import('../src/generators/output');
+  expect(returnComposition.length, 'the return files are still written off').toBe(1);
+  process.env['WS_HA_PORTS'] = 'creatures';
+  expect(haPort('creatures')).toBe(true);
+});

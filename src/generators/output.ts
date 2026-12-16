@@ -151,7 +151,10 @@ const placements = emitNamedBlobs([nameBlob('actors/page-life.json', 'json', new
  *  gull guide is the quest table's place guide, so the page names no guide system or height. */
 function haPagePorts(rows: typeof pageComposition): Record<string, unknown> {
   const { encounter: _encounter, ...files } = rows.files, { guide: _guide, ...systems } = rows.systems, { guideHeight: _height, ...rest } = rows;
-  return { ...(haPort('gulls') ? { ...rest, systems } : rows), ...(haPort('panel') ? { files: { ...files, director: 'quests/chapter-director.json' } } : {}) };
+  // HA15 (`creatures`): no returns file, so the page names none
+  const { returns: _returns, ...unreturned } = files, { returns: _rowReturns, ...rowFiles } = rows.files;
+  const paged = haPort('creatures') ? unreturned : files;
+  return { ...(haPort('gulls') ? { ...rest, systems } : rows), ...(haPort('panel') ? { files: { ...paged, director: 'quests/chapter-director.json' } } : haPort('creatures') ? { files: rowFiles } : {}) };
 }
 function questComposition(layouts: DriftwoodFixedLayouts) {
   return nameBlob('quests/page-composition.json', 'json', new TextEncoder().encode(encodeCanonicalJson(questPageCompositionRows({ ...haPagePorts(pageComposition), frames: questFrames, events: questEvents, deaths: questDeaths.page, entryResources: { world: driftwoodQuestWorld(layouts), figures: driftwoodQuestFigures(), continuation: driftwoodQuestContinuation() } }))));
@@ -184,7 +187,7 @@ export const output: { blobs: { name: string; kind: string; source: string; }[];
 /** Complete layout-dependent rows from the owned fixed facts, before binary banks join. */
 export function driftwoodOutputRows(layouts: DriftwoodFixedLayouts, facts: DriftwoodIslandFacts, guests: DriftwoodGuestRows): typeof output {
   const questFiles = emitNamedBlobs([questComposition(layouts), ...driftwoodPlacementPages(layouts).files]);
-  const directorFiles = emitNamedBlobs([directorComposition(guests), ...returnComposition(guests)]);
+  const directorFiles = emitNamedBlobs([directorComposition(guests), ...haPort('creatures') ? [] : returnComposition(guests)]);
   const placedFiles = [...output.namedFiles, ...directorFiles.files].sort((a, b) => (a.name ?? '') < (b.name ?? '') ? -1 : (a.name ?? '') > (b.name ?? '') ? 1 : 0);
   const placedAssets = new Map([...output.assets, ...directorFiles.assets].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
   return { ...output, platform: emitPlatformSections(platformRows(undefined, layouts, facts, guests)),
