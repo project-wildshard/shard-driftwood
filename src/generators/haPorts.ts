@@ -30,13 +30,34 @@ export type HaPort = 'camps' | 'views'
   | 'bodies'
   // HA13 (G1): each `world/movers` row names the owner it poses (`view`), so the `world.movers` plan row goes. Needs
   // format 0.112 and its engine reader.
-  | 'movers';
+  | 'movers'
+  // HA22 (lane ha22-2; HA11, HA13): the figure catalogue, kit cards, fixed geometry groups and model rows under the
+  // format's generic book folders (bookFiles.ts), and the quest page's figures name the catalogue and model rows. Needs
+  // format 0.117 and its engine reader (the figures row's `catalogue`, `models`).
+  | 'names'
+  // HOST-AUDIT HA19 (lane dw-quests, format 0.118): the quest page's nine named files are quest table rows
+  // (questTableParts.ts); the page, the entry rows and the server rows name the rows. Needs format 0.118's readers.
+  | 'quests'
+  // HOST-AUDIT HA13 (lane ha13-2): the baked plans, building life and streamed cover under the format's generic folders
+  // (sceneFiles.ts); the rows that read them name them. Needs format 0.118; the engine reads the named files already.
+  | 'scenes'
+  // HA7 (`look.toon-day`, HA6's G2 row): the toon sky's day and its length leave look/toon for the one `world/days` row,
+  // the row the format's `ha6-day-sky` repair writes from them (`src/data/toonDayRow.json`)
+  | 'looks'
+  // HA15 (lane ha15): `sim/returns.json` and `poses/monkey.json` go. No server host reads either (the server's returns are
+  // the camps' respawns and the return-scripts module; the perch bodies are `actors/creatures` `perchBodies`): the page
+  // read the returns only to hold their rules for the debug view, and nothing read the monkey file
+  | 'creatures';
 
 // Wave 2's cut (format 0.110, engine v0.1.138, sdk 0.10.8) carries every reader. `stands` stays off: it reorders a live
 // room's bodies, so a save from a room on the live build would be refused at the level fingerprint. Z1 (sdk 0.10.10,
 // format 0.111) adds `unplace`. Z2 (sdk 0.10.11, format 0.112, engine 0.1.144) adds `panel`, `unwake`, `gulls`, `bodies`.
 // `movers` joins on engine v0.1.145, whose save contracts read a mover row without its `view` (f2bdd729e).
-const ON: ReadonlySet<HaPort> = new Set<HaPort>(['camps', 'views', 'swell', 'posts', 'debug', 'swept', 'verbs', 'tabs', 'wake', 'light', 'unplace', 'panel', 'unwake', 'gulls', 'bodies', 'movers']);
+// Lane zone-fix (0.118, built ahead on a scratch sdk): `names`, `quests`, `scenes`, `looks` and `creatures` join them,
+// each proven tick-equal by name in lane zone-on (W4-zone-int.md "zone-on"); `names` with `quests` needs format 0.118's
+// page entry figures to admit `catalogue` and `models` (zone-on-format-entry-figures.patch, in the cut).
+const ON: ReadonlySet<HaPort> = new Set<HaPort>(['camps', 'views', 'swell', 'posts', 'debug', 'swept', 'verbs', 'tabs', 'wake', 'light', 'unplace', 'panel', 'unwake', 'gulls', 'bodies', 'movers',
+  'names', 'quests', 'scenes', 'looks', 'creatures']);
 
 /** Whether a HOST-AUDIT port is switched on for this build. */
 export function haPort(port: HaPort): boolean {

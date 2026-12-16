@@ -18,7 +18,8 @@ test('a port outside ON is off until WS_HA_PORTS names it for a proof build; the
   expect(haPort('stands')).toBe(true);
 });
 
-test('switch bodies: the quest family names no body-scripts row, every other row in its place', async () => {
+// the quest family's server rows are the quest table's once `quests` is on (dw-quests-2); this half goes with its delete
+test.skipIf(haPort('quests'))('switch bodies: the quest family names no body-scripts row, every other row in its place', async () => {
   const { driftwoodQuestServer } = await import('../src/generators/nativeServer');
   // `bodies` is in ON (Z2): the quest family's hosts stand without the body-scripts row (the engine reader stands the
   // scripts from `sim/bodies` and `sim/scripts`); the other rows were proven in their place before the flip
@@ -26,4 +27,12 @@ test('switch bodies: the quest family names no body-scripts row, every other row
   const hosts = driftwoodQuestServer().hosts.map(row => row.host);
   expect(hosts).not.toContain('quest.body-scripts');
   expect(hosts).toContain('quest.chapter');
+});
+
+test('switch creatures (HA15): on from the 0.118 upload (lane zone-fix), with no switch named, so no return files ship', async () => {
+  delete process.env['WS_HA_PORTS'];
+  for (const port of ['names', 'quests', 'scenes', 'looks', 'creatures'] as const) expect(haPort(port), port).toBe(true);
+  const { readFileSync } = await import('node:fs');
+  // the page composition writes the return files only with `creatures` off
+  expect(readFileSync(new URL('../src/generators/output.ts', import.meta.url), 'utf8')).toContain("haPort('creatures') ? [] : returnComposition(guests)");
 });

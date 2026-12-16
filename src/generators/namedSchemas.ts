@@ -2,6 +2,7 @@ import { defineNamedRows, type NamedJsonComposition, authorFormatSchema, namedFo
 import { nameBlob, type NamedBlob } from '@wildshard/sdk/blobs';
 import { EnemyPlacementsSchema, FixedGeometryGroupsSchema } from './sections';
 import type { DriftwoodFixedLayouts } from './fixedLayouts';
+import { SCENE_FILES } from './sceneFiles';
 
 const QuestTraderSchema: ReturnType<typeof authorFormatSchema<'namedJsonContracts.QuestTraderSchema'>> = authorFormatSchema('namedJsonContracts.QuestTraderSchema');
 const PosedLibrarySchema: ReturnType<typeof authorFormatSchema<'namedJsonContracts.PosedLibrarySchema'>> = authorFormatSchema('namedJsonContracts.PosedLibrarySchema');
@@ -35,12 +36,16 @@ const FixedLayoutsSchema = defineNamedRows(({ kind: "object", mode: "strict", en
 export function parseDriftwoodFixedLayouts(input: unknown): DriftwoodFixedLayouts { return defineNamedRows(FixedLayoutsSchema).parse(input); }
 const sharedContracts: Readonly<Record<string, string>> = {
     'quests/page-composition.json': 'questPageComposition.QuestPageComposition',
-    'world/cover-composition.json': 'streamedCover.CoverComposition',
+    [SCENE_FILES.cover]: 'streamedCover.CoverComposition',
     'quests/wake-boss.json': 'chapterDirector.ChapterWake',
     'actors/page-life.json': 'pageLife.PageLife',
     'people/catalogue.json': 'figures.FigureCatalogue',
     'people/cards.json': 'questFigures.KitFigureCards',
     'models/world-scenes.json': 'worldSceneModels.WorldSceneModels',
+    // HOST-AUDIT HA22 `names`: the book folders' names (bookFiles.ts), the same contracts
+    'people/catalogue/figures.json': 'figures.FigureCatalogue',
+    'people/cards/kit.json': 'questFigures.KitFigureCards',
+    'models/world-scenes/sites.json': 'worldSceneModels.WorldSceneModels',
     'quests/chapter-director.json': 'chapterDirector.ChapterDirector',
     'quests/trader.json': 'questInteractions.QuestPageInteractions',
     'quests/steps.json': 'questSteps.QuestStepRows',
@@ -51,6 +56,7 @@ const sharedContracts: Readonly<Record<string, string>> = {
 };
 const schemas: Readonly<Record<string, NamedJsonComposition>> = {
     'models/fixed-geometry.json': FixedGeometryGroupsSchema,
+    'models/fixed-geometry/groups.json': FixedGeometryGroupsSchema,
     'look/gull-draw.json': PosedLibrarySchema,
     'look/fish-draw.json': PosedLibrarySchema,
     'quests/stall.json': QuestTraderSchema,

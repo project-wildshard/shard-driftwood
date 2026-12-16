@@ -7,14 +7,17 @@
       "sourcePath": "test/approved-enemy-placement.test.ts",
       "sourceBlob": "3bf6db5ac70f5cee882f4e2486223d1bc8525520",
       "targetPath": "test/ci21-candidate/approved-enemy-placement.test.ts",
-      "targetBlob": "cb8644fc4badf0a62cb83ce349fe369835c9231c",
+      "targetBlob": "3c914c7b38d1af559f9fbda3111d01aa63c553cb",
       "originalTests": [
         "approved enemy placement retains the entire original page/native file and exact wire bytes",
         "complete enemy placement retains native RNG, population, kind and root refusals"
       ],
       "fixturePath": "test/fixtures/approved-enemy-placement.json",
       "fixtureBlob": "e6a6837b7e216f46a8940fed949c004f98152109",
-      "changes": "Whole original cases, exact 8572-byte frozen wire and every refusal retained. Only public engine/SDK imports and shard-local fixture paths change. C10/C11 retain default admission and paired engine removal."
+      "changes": "Whole original cases, exact 8572-byte frozen wire and every refusal retained. Only public engine/SDK imports and shard-local fixture paths change. C10/C11 retain default admission and paired engine removal.",
+      "caseAdaptations": [
+        "HOST-AUDIT HA15 (`unplace`; format 0.119 drops the family and registered name, shard-format 2ad8fe82): the whole original file, its 8572 wire bytes and both schemas' round trips stay; the name is asserted unregistered (no contract, no family, no admission), the built product names no such file, and all 21 native enemies stand in the registered `actors/creatures` section (camp points and spawns) at their exact x, z and yaw with their kind. The refusal case keeps every bad value, refused by the original and the format schema (f114-dw, 2026-12-16, sdk 0.10.16)."
+      ]
     },
     {
       "sourcePath": "test/driftwood-program-files.test.ts",
@@ -40,13 +43,16 @@
       "sourcePath": "test/driftwood-output.test.ts",
       "sourceBlob": "caf4488dbaa194dc6a7eacb19581ed5e6fcda310",
       "targetPath": "test/ci21-candidate/driftwood-output.test.ts",
-      "targetBlob": "b01ba736edacbbf0e00507284030ee4f1416039b",
+      "targetBlob": "212d6b1c7278232a8dcf797dcba9dcb2ee96f307",
       "originalTests": [
         "Driftwood fixed draws and island cover files name admitted product blobs (no legacy URL table)"
       ],
       "fixturePath": "test/fixtures/driftwood-baked-cove.ts",
       "fixtureBlob": "77a89c1623af52e199f68bd89d0c78c19df04108",
-      "changes": "Every original case/assertion and timeout retained; public imports and owner-local paths only. Scene it spelling becomes direct test for static case inventory. Source proof borrows sealed normal-produced bytes; no default admission or engine removal."
+      "changes": "Every original case/assertion and timeout retained; public imports and owner-local paths only. Scene it spelling becomes direct test for static case inventory. Source proof borrows sealed normal-produced bytes; no default admission or engine removal.",
+      "caseAdaptations": [
+        "HOST-AUDIT HA11 (`names`): the island library is the generic `models/baked-blocks` section (schema wildshard:models/baked-blocks@1), so the case reads it there and asserts no `models/island-library` section; every draw and cover blob check is unchanged (f114-dw, 2026-12-16, sdk 0.10.16)."
+      ]
     },
     {
       "sourcePath": "test/driftwood-scene.test.ts",
@@ -138,6 +144,7 @@
       ],
       "changes": "Whole original cases, numerical assertions, native replay comparisons, input/child/tape limits retained. Public defining engine imports and shard-local source paths. Optional fixed two-stage loop becomes equivalent direct named tests for exhaustive static admission.",
       "caseAdaptations": [
+        "HOST-AUDIT HA19 (`quests`): the quest policy is the quest table's `servers` row's frame and the stall its `stalls` row (`quests/quests`), no longer `server/quest-policy.json` and `quests/stall.json`, so the fixture reads the same values there; the case and every assertion are unchanged (f114-dw, 2026-12-16, sdk 0.10.16).",
         "OF22b4: use the shipped declared creature rows for live bounty targets. Return to the counter along the south trail and retain the earned saves and omitted-BUY control.",
         "HOST-AUDIT HA15 (camps, r18 on): the herds are camp points, no longer `creatures.spawns` rows, so the bounty roster also reads each herd camp's points with the camp id as the herd slot (the rows' old `group`); the same 35 bodies, kinds and herd slots. The case and every assertion are unchanged (w2-tail-pd, 2026-12-10).",
         "Node 26 (4d1676a, SDK 0.7.0) strips types natively, so the child spawn drops --experimental-transform-types; the case, its clocks and every assertion are unchanged (opus-pins, 2026-11-27)."
@@ -307,6 +314,7 @@
     "src/generators/rockFinish.ts",
     "src/generators/rockProfiles.ts",
     "src/generators/rocks.ts",
+    "src/generators/sceneFiles.ts",
     "src/generators/sea.ts",
     "src/generators/seaGlassChime.ts",
     "src/generators/sections.ts",

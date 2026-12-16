@@ -12,10 +12,12 @@ export const prepareHeadlessRuntime: PrepareHeadlessRuntime = async preparation 
   const { installNativeEconomy } = await import('./native-hosts/loot/nativeEconomy');
   const { installCoinModel } = await import('@wildshard/sdk/internal/engine/game/loot/coinModel');
   const coinGeometry = await prepareNativeCoinRecipe();
-  const nativeQuest = v.parse(v.object({step:v.string()}),
-    await preparation.product.json('server/quest-policy.json'));
+  // HOST-AUDIT HA19 (`quests`): the quest policy is the quest table's `servers` row's frame, the stall its `stalls` row
+  const table = v.parse(v.object({ quests: v.object({ servers: v.tuple([v.object({ frame: v.unknown() })]), stalls: v.tuple([v.object({ stall: v.unknown() })]) }) }),
+    preparation.product.section('quests/quests')).quests;
+  const nativeQuest = v.parse(v.object({step:v.string()}), table.servers[0].frame);
   const trader = v.parse(v.object({ view: v.object({ closeDistance: v.pipe(v.number(), v.finite(), v.minValue(Number.MIN_VALUE)) }) }),
-    await preparation.product.json('quests/stall.json'));
+    table.stalls[0].stall);
   const creatures = preparation.product.section('actors/creatures').creatures;
   const species = new Map(preparation.product.section('actors/species').rows.species.map(row => [row.id, row.kind]));
   const herdOf = (group: string | undefined): number => { const herd = /^driftwood\.herd\.(\d+)$/u.exec(group ?? '')?.[1]; return herd === undefined ? -1 : Number(herd); };

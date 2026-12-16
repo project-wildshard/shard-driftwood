@@ -16,6 +16,7 @@ import trailSpecimens from '../data/trailCatalogue.json' with { type: 'json' };
 import { authorFormatRows } from '@wildshard/sdk/formatJsonSchema';
 import { trailSpecimenBank } from './trailsideModels';
 import { entryDeckSpecimen } from './entryDeckSpecimen';
+import { BOOK_FILES } from './bookFiles';
 
 type SpecimenCatalogueRows = ReturnType<typeof authorFormatRows<'specimenCatalogue.SpecimenCatalogueSchema'>>;
 type SpecimenLocationRows = Extract<SpecimenCatalogueRows[number]['source'], { kind: 'owned' }>['variants'][number]['url'];
@@ -49,7 +50,7 @@ export function worldScenes(banks: DriftwoodSceneBanks): WorldScenesSection {
   const nativeRows = parseWorldScenes({ version: 1, libraries: [banks.native.library], materials: [], steps: [] });
   const rockRows = parseWorldScenes({ version: 1, libraries: [banks.rocks.section.library], materials: [], steps: [banks.rocks.section.step] });
   return {
-    version: 1, catalogue: 'models/world-scenes.json',
+    version: 1, catalogue: BOOK_FILES.models,
     // the trail's fence post, signpost and plank step and the entry road deck: code-built specimens its placements name (G3)
     specimens: [...trailOwnedSpecimens(), entryDeckSpecimen()],
     libraries: [...cargoRows.libraries, ...nativeRows.libraries, REEF_SCENE_LIBRARY, ...rockRows.libraries, ...parseWorldScenes({ version: 1, libraries: driftwoodFoliageScenes().libraries, materials: [], steps: [] }).libraries, { id: 'cascade', kind: 'owned', models: ['waterfallSheet', 'waterfallRings', 'waterfallPuffs', 'coveStructure', 'coveRocks', 'coveGlow', 'covePools', 'wreckKit', 'wreckGlow', 'wreckRocks', 'trailside', 'hutKit', 'hutFlames', 'lookout', 'shipwreckKit', 'shipwreckGlow', 'shrineKit', 'shrineWater', 'shrineGlyphs', 'shrineSpecimenKit', 'shrineSpecimenWater', 'shrineSpecimenGlyphs', ...piers.slots, 'boatHull', 'boatSail', 'boatGear', 'mooringLines', 'duneLogs', ...Object.values(inventory.groups.driftLogs)].map(id => {

@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
-const { questSource } = await import('./quest-source.mjs');
+const { questSource, QUEST_PAGE_ROWS } = await import('./quest-source.mjs');
 
 const { loadHeadlessFolder } = await import('@wildshard/sdk/headless/host/headlessFolder');
 const { openWorldAdapter } = await import('@wildshard/sdk/internal/engine/host/openWorld');
@@ -32,7 +32,9 @@ function routeFor(slug, spawn) {
 
 for (const slug of products) test(`${slug}: enters and walks 1800 actual authored-route ticks`, {timeout:9500}, async () => {
   const started = performance.now(), directory = resolve('out', slug), product = await loadHeadlessFolder(directory), shard = product.shardfile;
-  assert.deepEqual(shard.quests,questSource(slug),'The real product must preserve its authored quest inventory');
+  const authored = Object.fromEntries(Object.entries(shard.quests).filter(([key]) => !QUEST_PAGE_ROWS.includes(key)));
+  assert.deepEqual(authored,questSource(slug),'The real product must preserve its authored quest inventory');
+  for (const key of QUEST_PAGE_ROWS) assert.ok(shard.quests[key]?.length > 0, `The real product's quest table must hold its page's ${key} rows`);
   const descriptor = outputDescriptor(shard); assert.ok(descriptor);
   const declared = shard.runtime === null && !product.has('sim/runtime-plan');
   const assets = new Map((declared ? descriptor.index.files : serverInputFiles(descriptor.index.files, shard)) // a room's reads, the declared roster's skin rigs too (OF27d)

@@ -32,7 +32,13 @@ import { spawnGroupCamps } from '@wildshard/sdk/hostRows';
 import { haPort } from './haPorts';
 import { GULL_GUIDE } from './discovery';
 import { STYLE_LIGHT, toonLightStyle } from './toonLight';
+import { LOOK_DAY_ROW, toonDayRow } from './toonDay';
+import { toonLookRows } from './toonPresentation';
+
 import { FLOCK_PAGES } from './flockViews';
+
+const TOON_ROWS = toonLookRows();
+if (TOON_ROWS !== undefined && !STYLE_LIGHT) throw new Error('The toon look rows ride the look style: `looks` needs `light`');
 
 
 // SF46 step 1: content and the existing look stay in the declared trusted entry until the grid-ready bake lands.
@@ -83,7 +89,9 @@ const declaration = {
   // ONE-FORMAT OF22c2: the Drowned Captain is a declared spawn at the pool with his boss encounter (generators/declaredCaptain.ts)
   rows: { ...base.rows, loot: [LOOT], species: [CAPTAIN_SPECIES, ...roster.species], strikes: [...roster.strikes],
     // ONE-FORMAT OF27d: every kind draws its `platform.skin` look over its baked body (generators/rows/creatureSkins.ts)
-    looks: [...skins.looks] },
+    looks: [...skins.looks],
+    // HOST-AUDIT HA7 (switch `looks`): the toon sky's day and its length as the one `world/days` row (toonDay.ts)
+    ...(LOOK_DAY_ROW ? { days: [toonDayRow()] } : {}) },
   creatures, encounters: [CAPTAIN_ENCOUNTER], ...(haPort('panel') ? { ui: [captainPanel()] } : {}),
   sim: { ...base.sim, scripts: [] },
   navigation: navigation.navigation, files: [...navigation.files, ...fixed.files, coat, ...skins.files], critical: [...navigation.critical, ...fixed.critical],
@@ -102,7 +110,9 @@ const declaration = {
   // the castaway arms, their swords and their swimming (compiled by the kit hook, runtime/hybrid.ts)
   // W2c: every graph is built here at build time (generators/lookMaterials.ts)
   look: { ...base.look, materials: { ...base.look.materials, ...Object.fromEntries(Object.entries(driftwoodLookMaterials()).map(([id, graph]) => [id, { family: 'graph' as const, graph }])), ...skins.materials },
-    samplers: { [coat.hash]: { wrap: 'repeat' } }, ...(STYLE_LIGHT ? { style: toonLightStyle() } : {}) }, // HA7 (switch `light`)
+    samplers: { [coat.hash]: { wrap: 'repeat' } }, ...(STYLE_LIGHT ? { style: { ...toonLightStyle(), ...(TOON_ROWS === undefined ? {} : { fog: TOON_ROWS.fog, shadows: TOON_ROWS.shadows }) } } : {}), // HA7 (switch `light`)
+    // HOST-AUDIT HA7 (lane ha7-5, switch `looks`): the toon section's rest as look rows (toonPresentation.ts)
+    ...(TOON_ROWS === undefined ? {} : { ground: TOON_ROWS.ground, backdrop: TOON_ROWS.backdrop }) },
   runtime: { kind: 'client-plan', cost: DRIFTWOOD_RUNTIME_COST, binds: ['state', 'quests', 'ledger', 'items', 'spawns', 'modes', 'props', 'terrain', 'movers', 'loot', 'clientChannels'], spawns: { ...DRIFTWOOD_SPAWNS, bosses: [] } }, // OF22c2: his declared spawn is his one body
   clientChannels: [...parseClientChannels(driftwoodSkyChannels()), ...NPC_FOCUS_PROGRAMS],
   quests: { ...questRows.quests, achievements: DRIFTWOOD_FEATS, ...(haPort('gulls') ? { placeGuides: [GULL_GUIDE] } : {}) }, questHost: questRows.host, questNpcs: questRows.npcs, ledger: DRIFTWOOD_LEDGER, items: { ...items, catalogue: [...items.catalogue ?? [], ...roster.items.filter(item => !(items.catalogue ?? []).some(entry => entry.id === item.id))],

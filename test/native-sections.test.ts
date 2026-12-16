@@ -4,6 +4,7 @@
 // stands anywhere. FORMAT-PRUNE FP16b: there is no plan file at all; the world's settings are the `server/world` section.
 import { expect, test } from 'vitest';
 import { driftwoodServerFiles, driftwoodServerWorld } from '../src/generators/nativeServer';
+import { haPort } from '../src/generators/haPorts';
 import solidRows from '../src/data/solidRows.json' with { type: 'json' };
 
 function serverRow<T>(name: string): T {
@@ -19,7 +20,8 @@ test('no native plan stands a day, sea or collision host: the sections and prop 
   expect(solidRows.every(row => !row.id.startsWith('piece.entry') && !row.id.startsWith('piece.practice'))).toBe(true);
 });
 
-test('each prompt that sees through its own prop sees the prop row its collider stands in', () => {
+// server/quest-spots.json ships only with `quests` off (dw-quests-2); this half goes with its delete
+test.skipIf(haPort('quests'))('each prompt that sees through its own prop sees the prop row its collider stands in', () => {
   // the server's sight ray passes a prompt whose ray meets the body it names; a prop row tags its colliders with its id
   const spots = serverRow<{ promptRegistrations: { id: string | null; sight: { body?: string } }[] }>('server/quest-spots.json');
   const rows = new Set(solidRows.map(row => row.id));

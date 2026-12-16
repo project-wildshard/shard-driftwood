@@ -26,6 +26,9 @@
   "0.1.144 linux-x64": {
     "driftwood-isle": "0d5c66687ec23d93786236f172ffbcba766333b9b9e9ae646d24e3cd172419bf"
   },
+  "0.1.151 darwin-arm64": {
+    "driftwood-isle": "c00e022ec536a45cb21792a902076d6f109837c06ea78b418fd33fc08418b674"
+  },
   "0.1.18 darwin-arm64": {
     "driftwood-isle": "9ed02b12d56d0dbdcc2287b215f4640a078df9b38f29525d01218de15abf90fa"
   },
