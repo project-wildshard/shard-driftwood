@@ -1,6 +1,6 @@
 import { driftwoodQuestFigures } from './questFigures';
 import { authorFormatRows } from '@wildshard/sdk/formatJsonSchema';
-import { BOOK_FILES } from './bookFiles';
+import { BOOK_FILES, BOOK_SECTIONS } from './bookFiles';
 
 type KitFigureCardsRows = ReturnType<typeof authorFormatRows<'questFigures.KitFigureCardsSchema'>>;
 
@@ -11,7 +11,7 @@ export function driftwoodKitFigureCards(): KitFigureCardsRows {
   const castaway = driftwoodQuestFigures().figures.find(row => row.id === 'castaway');
   if (castaway === undefined) throw new Error('Missing castaway card bindings');
   return authorFormatRows('questFigures.KitFigureCardsSchema', {
-    catalogue: BOOK_FILES.catalogue, draws: 'models/island-library',
+    catalogue: BOOK_FILES.catalogue, draws: BOOK_SECTIONS.book as KitFigureCardsRows['draws'] /* `names` on: format 0.117 admits the generic section */,
     cards: { castaway: {
       model: { id: 'driftwood-isle/castaway', name: 'Wendell, the castaway', category: 'people', pipeline: 'code',
         file: 'src/shards/driftwood-isle/generators/kitFigureCards.ts', surface: 'flesh', defaults: {} },

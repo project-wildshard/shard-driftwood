@@ -29,3 +29,18 @@ test('names off: the shipped fixed names and the plan unchanged', async () => {
     groups: 'models/fixed-geometry.json', models: 'models/world-scenes.json' });
   expect(rows).toEqual(ROWS);
 });
+
+// HOST-AUDIT HA11 `names` (lane dw-books): the island's baked book and its displays take the format's generic sections
+// (0.117), and the rows that name a section (the kit cards' `draws`, the continuation's `collections`) follow them.
+test('names on: the baked book and displays take the generic sections; off, the shipped ones', async () => {
+  vi.stubEnv('WS_HA_PORTS', 'names'); vi.resetModules();
+  expect((await import('../src/generators/bookFiles')).BOOK_SECTIONS).toEqual({ book: 'models/baked-blocks', displays: 'models/displays' });
+  vi.stubEnv('WS_HA_PORTS', ''); vi.resetModules();
+  expect((await import('../src/generators/bookFiles')).BOOK_SECTIONS).toEqual({ book: 'models/island-library', displays: 'collections/displays' });
+  const { readFileSync } = await import('node:fs');
+  for (const file of ['clientSections.ts', 'kitFigureCards.ts', 'lootBag.ts']) {
+    const source = readFileSync(new URL(`../src/generators/${file}`, import.meta.url), 'utf8');
+    expect(source, file).not.toMatch(/'(models\/island-library|collections\/displays)'/u);
+    expect(source, file).toMatch(/BOOK_SECTIONS\.(book|displays)/u);
+  }
+});
