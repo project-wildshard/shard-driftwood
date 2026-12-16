@@ -2,6 +2,7 @@ import { defineNamedRows, type NamedJsonComposition, authorFormatSchema, namedFo
 import { nameBlob, type NamedBlob } from '@wildshard/sdk/blobs';
 import { EnemyPlacementsSchema, FixedGeometryGroupsSchema } from './sections';
 import type { DriftwoodFixedLayouts } from './fixedLayouts';
+import { SCENE_FILES } from './sceneFiles';
 
 const QuestTraderSchema: ReturnType<typeof authorFormatSchema<'namedJsonContracts.QuestTraderSchema'>> = authorFormatSchema('namedJsonContracts.QuestTraderSchema');
 const PosedLibrarySchema: ReturnType<typeof authorFormatSchema<'namedJsonContracts.PosedLibrarySchema'>> = authorFormatSchema('namedJsonContracts.PosedLibrarySchema');
@@ -35,7 +36,7 @@ const FixedLayoutsSchema = defineNamedRows(({ kind: "object", mode: "strict", en
 export function parseDriftwoodFixedLayouts(input: unknown): DriftwoodFixedLayouts { return defineNamedRows(FixedLayoutsSchema).parse(input); }
 const sharedContracts: Readonly<Record<string, string>> = {
     'quests/page-composition.json': 'questPageComposition.QuestPageComposition',
-    'world/cover-composition.json': 'streamedCover.CoverComposition',
+    [SCENE_FILES.cover]: 'streamedCover.CoverComposition',
     'quests/wake-boss.json': 'chapterDirector.ChapterWake',
     'actors/page-life.json': 'pageLife.PageLife',
     'people/catalogue.json': 'figures.FigureCatalogue',

@@ -7,6 +7,7 @@ import { driftwoodOceanBank, type DriftwoodOceanBank } from './oceanBank';
 import { registeredJsonSchema } from '@wildshard/sdk/formatJsonSchema';
 import { bakeIslandPlan, islandPlacements } from './islandCover';
 import { driftwoodIslandFacts, type DriftwoodIslandFacts } from './islandFacts';
+import { SCENE_FILES } from './sceneFiles';
 
 type Kind = 'glb' | 'bin' | 'image';
 /** iPhone downloads I8: the sea (clientSections.ts) and the spawn cove (bakedCove.ts) read these as files in the shard file, so they
@@ -25,7 +26,7 @@ export const DRIFTWOOD_PAGE_FILES: Readonly<Record<string, { readonly url: strin
 };
 /** I8.5: the cove's per-tier placement plans, compiled here from the placement table and the island metadata exactly as
  *  the dressing producer compiles its public copies (the build may not import that generated table). */
-export const DRIFTWOOD_PLAN_FILES = { phone: 'world/island/plan-phone.json', desktop: 'world/island/plan-desktop.json' } as const;
+export const DRIFTWOOD_PLAN_FILES = SCENE_FILES.plans;
 const ISLAND_META = `${BLENDER_MODELS}island.json`, TABLE = DRIFTWOOD_PAGE_FILES['world/island/placements.bin']?.url ?? '';
 type IslandPlanMeta = Parameters<typeof bakeIslandPlan>[1];
 const finite = (value: unknown): number => { if (typeof value !== 'number' || !Number.isFinite(value)) throw new Error('Invalid island metadata number'); return value; };

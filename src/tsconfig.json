@@ -90,6 +90,7 @@
     "generators/rockFinish.ts",
     "generators/rockProfiles.ts",
     "generators/rocks.ts",
+    "generators/sceneFiles.ts",
     "generators/sea.ts",
     "generators/seaGlassChime.ts",
     "generators/sections.ts",

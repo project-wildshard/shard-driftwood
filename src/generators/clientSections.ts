@@ -8,7 +8,7 @@ import { OCEAN_FILES } from './oceanFiles';
 import { pageFile } from './pageFiles';
 import { driftwoodOceanFoam, type Box } from './oceanFoam';
 import type { DriftwoodFixedLayouts } from './fixedLayouts';
-import { BOOK_FILES } from './bookFiles';
+import { BOOK_FILES, BOOK_SECTIONS } from './bookFiles';
 
 
 
@@ -26,7 +26,7 @@ export function driftwoodOceanWaterRow(layouts: DriftwoodFixedLayouts): { readon
 }
 
 /** Build-only client row assembly; the canonical registry validates it at publication. */
-export const DRIFTWOOD_CLIENT_SECTIONS: readonly {name: 'collections/displays' | 'models/island-library';value:unknown}[] = [
-  {name:'collections/displays',value:collectionRows()},
-  {name:'models/island-library', value:{id:'driftwood.island', draws:FIXED_DRAW_ROWS.map(({ slot, channels }) => ({ slot, file: named(`fixed:${slot}`), channels })), groups:BOOK_FILES.groups, figures:BOOK_FILES.catalogue, collections:{chime:'chime',trophyPlaques:'trophyPlaques',trophyDrop:'trophyDrop'}}},
+export const DRIFTWOOD_CLIENT_SECTIONS: readonly {name: (typeof BOOK_SECTIONS)[keyof typeof BOOK_SECTIONS];value:unknown}[] = [
+  {name:BOOK_SECTIONS.displays,value:collectionRows()},
+  {name:BOOK_SECTIONS.book, value:{id:'driftwood.island', draws:FIXED_DRAW_ROWS.map(({ slot, channels }) => ({ slot, file: named(`fixed:${slot}`), channels })), groups:BOOK_FILES.groups, figures:BOOK_FILES.catalogue, collections:{chime:'chime',trophyPlaques:'trophyPlaques',trophyDrop:'trophyDrop'}}},
 ];

@@ -307,6 +307,7 @@
     "src/generators/rockFinish.ts",
     "src/generators/rockProfiles.ts",
     "src/generators/rocks.ts",
+    "src/generators/sceneFiles.ts",
     "src/generators/sea.ts",
     "src/generators/seaGlassChime.ts",
     "src/generators/sections.ts",

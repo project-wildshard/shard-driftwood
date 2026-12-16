@@ -12,6 +12,12 @@ export const BOOK_FILES = NAMED
   : { catalogue: 'people/catalogue.json', cards: 'people/cards.json', groups: 'models/fixed-geometry.json',
     models: 'models/world-scenes.json' } as const;
 
+// HOST-AUDIT HA11 `names` (lane dw-books): the baked book and its displays under the format's generic sections (0.117),
+// `models/baked-blocks` and `models/displays`; the kit cards' `draws` and the continuation's `collections` name them.
+export const BOOK_SECTIONS = NAMED
+  ? { book: 'models/baked-blocks', displays: 'models/displays' } as const
+  : { book: 'models/island-library', displays: 'collections/displays' } as const;
+
 /** The plan's rows with the quest composition's figures naming their catalogue and model rows (`names` on). */
 export function namedFigureFiles<Row extends { readonly kind: string }>(rows: readonly Row[]): Row[] {
   if (!NAMED) return [...rows];

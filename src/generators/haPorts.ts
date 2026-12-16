@@ -37,7 +37,13 @@ export type HaPort = 'camps' | 'views'
   | 'names'
   // HOST-AUDIT HA19 (lane dw-quests, format 0.118): the quest page's nine named files are quest table rows
   // (questTableParts.ts); the page, the entry rows and the server rows name the rows. Needs format 0.118's readers.
-  | 'quests';
+  | 'quests'
+  // HOST-AUDIT HA13 (lane ha13-2): the baked plans, building life and streamed cover under the format's generic folders
+  // (sceneFiles.ts); the rows that read them name them. Needs format 0.118; the engine reads the named files already.
+  | 'scenes'
+  // HA7 (`look.toon-day`, HA6's G2 row): the toon sky's day and its length leave look/toon for the one `world/days` row,
+  // the row the format's `ha6-day-sky` repair writes from them (`src/data/toonDayRow.json`)
+  | 'looks';
 
 // Wave 2's cut (format 0.110, engine v0.1.138, sdk 0.10.8) carries every reader. `stands` stays off: it reorders a live
 // room's bodies, so a save from a room on the live build would be refused at the level fingerprint. Z1 (sdk 0.10.10,
