@@ -77,6 +77,10 @@ function tablePage(page: Record<string, unknown>): Record<string, unknown> {
   if (shop !== STALL_FILE) throw new Error(`HA19 quests: the continuation's shop is ${String(shop)}, not the stall file`);
   return { ...rest, files: kept, table: { ...PAGE_TABLE }, entryResources: { ...entryResources, continuation: { ...entryResources.continuation, loot: { ...loot, stall: PAGE_TABLE.stall } } } };
 }
+/** HOST-AUDIT HA19 `entries` (lane dw-quest-rows, format 0.120): the page row's entry stands the continuation, the quest
+ *  world and the places reference, so the plan names none of the three. */
+export const ENTRIES: boolean = QUESTS && haPort('entries');
+const ENTRY_KINDS: ReadonlySet<string> = new Set(['quest.continuation', 'quest.world', 'quest.reference']);
 /** The quest page's files as quest table rows (none when off). HOST-AUDIT HA19 (lane dw-quests-2, format 0.118): the page
  *  row carries its `entry` (driftwoodPageEntry), so no plan row names the page. */
 export function driftwoodQuestTableRows(page: { readonly id: string } & Record<string, unknown>, entry?: Record<string, unknown>): Record<string, readonly unknown[]> {
@@ -94,7 +98,7 @@ type PlanRow = { readonly kind: string } & Record<string, unknown>;
  *  HA19 (lane dw-quests-2): and the `quest.composition` row goes, as the page row's `entry` holds it. */
 export function questTableEntryRows<Row extends PlanRow>(rows: readonly Row[]): Row[] {
   if (!QUESTS) return [...rows];
-  return tableEntryRows(rows).filter(row => row.kind !== 'quest.composition');
+  return tableEntryRows(rows).filter(row => row.kind !== 'quest.composition' && !(ENTRIES && ENTRY_KINDS.has(row.kind)));
 }
 /** HOST-AUDIT HA19 (lane dw-quests-2, format 0.118): the page row's `entry`, what its composition plan row held past its
  *  kind, its id and its page: the places reference and the figures, which read the page row's own rows. One source:
@@ -103,7 +107,18 @@ export function driftwoodPageEntry<Row extends PlanRow>(rows: readonly Row[]): R
   const composition = tableEntryRows(rows).find(row => row.kind === 'quest.composition');
   if (composition === undefined) throw new Error('HA19 quests: the plan has no quest composition');
   const { kind: _kind, id: _id, table: _table, ...entry } = composition as PlanRow;
-  return entry;
+  return ENTRIES ? { ...entry, ...entryRows(tableEntryRows(rows), entry['reference']) } : entry;
+}
+/** HOST-AUDIT HA19 `entries`: the entry's halves of the three rows: each row past its kind and its page. The world's
+ *  ambient goes with `views`, as viewPlanFeatures drops it from the plan row; the reference must be the one the page
+ *  publishes to. */
+function entryRows(rows: readonly PlanRow[], reference: unknown): Record<string, unknown> {
+  const world = rows.find(row => row.kind === 'quest.world'), references = rows.filter(row => row.kind === 'quest.reference');
+  if (references.some(row => row['id'] !== reference)) throw new Error('HA19 entries: a quest reference the page does not publish to');
+  const { kind: _kind, table: _table, ambient, ...rest } = world ?? { kind: '' };
+  return { ...rows.some(row => row.kind === 'quest.continuation') ? { continuation: true } : {},
+    ...world === undefined ? {} : { world: { ...rest, ...haPort('views') || ambient === undefined ? {} : { ambient } } },
+    ...references.length === 0 ? {} : { referenceOwner: true } };
 }
 function tableEntryRows<Row extends PlanRow>(rows: readonly Row[]): Row[] {
   const page = rows.find(row => row.kind === 'quest.composition')?.['id'];
