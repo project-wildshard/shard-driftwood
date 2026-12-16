@@ -32,6 +32,7 @@ import { spawnGroupCamps } from '@wildshard/sdk/hostRows';
 import { haPort } from './haPorts';
 import { GULL_GUIDE } from './discovery';
 import { STYLE_LIGHT, toonLightStyle } from './toonLight';
+import { LOOK_DAY_ROW, toonDayRow } from './toonDay';
 import { FLOCK_PAGES } from './flockViews';
 
 
@@ -83,7 +84,9 @@ const declaration = {
   // ONE-FORMAT OF22c2: the Drowned Captain is a declared spawn at the pool with his boss encounter (generators/declaredCaptain.ts)
   rows: { ...base.rows, loot: [LOOT], species: [CAPTAIN_SPECIES, ...roster.species], strikes: [...roster.strikes],
     // ONE-FORMAT OF27d: every kind draws its `platform.skin` look over its baked body (generators/rows/creatureSkins.ts)
-    looks: [...skins.looks] },
+    looks: [...skins.looks],
+    // HOST-AUDIT HA7 (switch `looks`): the toon sky's day and its length as the one `world/days` row (toonDay.ts)
+    ...(LOOK_DAY_ROW ? { days: [toonDayRow()] } : {}) },
   creatures, encounters: [CAPTAIN_ENCOUNTER], ...(haPort('panel') ? { ui: [captainPanel()] } : {}),
   sim: { ...base.sim, scripts: [] },
   navigation: navigation.navigation, files: [...navigation.files, ...fixed.files, coat, ...skins.files], critical: [...navigation.critical, ...fixed.critical],
