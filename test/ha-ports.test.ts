@@ -29,11 +29,10 @@ test.skipIf(haPort('quests'))('switch bodies: the quest family names no body-scr
   expect(hosts).toContain('quest.chapter');
 });
 
-test('switch creatures (HA15): off until the upload; on, the page names no returns file and no return files ship', async () => {
+test('switch creatures (HA15): on from the 0.118 upload (lane zone-fix), with no switch named, so no return files ship', async () => {
   delete process.env['WS_HA_PORTS'];
-  expect(haPort('creatures')).toBe(false);
-  const { returnComposition } = await import('../src/generators/output');
-  expect(returnComposition.length, 'the return files are still written off').toBe(1);
-  process.env['WS_HA_PORTS'] = 'creatures';
-  expect(haPort('creatures')).toBe(true);
+  for (const port of ['names', 'quests', 'scenes', 'looks', 'creatures'] as const) expect(haPort(port), port).toBe(true);
+  const { readFileSync } = await import('node:fs');
+  // the page composition writes the return files only with `creatures` off
+  expect(readFileSync(new URL('../src/generators/output.ts', import.meta.url), 'utf8')).toContain("haPort('creatures') ? [] : returnComposition(guests)");
 });

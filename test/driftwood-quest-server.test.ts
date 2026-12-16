@@ -7,7 +7,9 @@ import { DRIFTWOOD_LAYOUTS } from './fixtures/driftwood-layout-source';
 // HOST-AUDIT HA19 `quests` (lane dw-quests-2, format 0.118): on, the server quest is the quest table's `servers` row (the
 // policy as its frame, the spot table, the props, the kill steps and the two switches) and the page row's `entry`, so
 // Driftwood writes no `server/quest` section, no server quest file and no `quest.composition` plan row. Each holds the
-// very value its file or row held off. `WS_DW_QUESTS_OUT` writes the old and new rows for the engine's own proof.
+// very value its file or row held off. `quests` is in ON (lane zone-fix): the off files are the server inputs the row
+// holds, and the off build was proven equal before the flip (da0fa48, W4-zone-int.md "zone-on"). `WS_DW_QUESTS_OUT`
+// writes the rows for the engine's own proof.
 afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
 type Json = Record<string, unknown>;
 const SERVER_FILES = ['server/kill-steps.json', 'server/quest-policy.json', 'server/quest-spots.json', 'server/quest-props.json'];
@@ -19,20 +21,11 @@ const load = async (ports: string) => {
 };
 const fileValues = (rows: ReadonlyMap<string, unknown>): Json => Object.fromEntries(rows);
 
-test('quests off: the section, the four files, the composition row, no servers row', async () => {
+test('quests is on (format 0.118): no switch named, the servers row and the page entry hold what the files and plan row held', async () => {
   const { parts, server } = await load('');
-  expect(server.driftwoodQuestServer()).toBeDefined();
-  expect(server.driftwoodQuestServers()).toEqual([]);
-  expect(Object.keys(fileValues(server.driftwoodServerRows()))).toEqual(expect.arrayContaining(SERVER_FILES));
-  expect(parts.questTableEntryRows(clientPlan.features).some(row => row.kind === 'quest.composition')).toBe(true);
-});
-
-test('quests on: the servers row and the page entry hold what the files and the plan row held', async () => {
-  const off = await load('');
-  const offFiles = fileValues(off.server.driftwoodServerRows()), offSection = off.server.driftwoodQuestServer();
-  const offComposition = off.parts.questTableEntryRows(clientPlan.features).find(row => row.kind === 'quest.composition') as Json;
-  const page = off.parts.driftwoodPageRows(DRIFTWOOD_LAYOUTS) as Json;
-  const { parts, server } = await load('quests');
+  const inputs = server.driftwoodNativeInputs();
+  const files: Json = { 'server/kill-steps.json': inputs.questKillSteps, 'server/quest-policy.json': inputs.nativeQuest,
+    'server/quest-spots.json': inputs.nativeQuestSpots, 'server/quest-props.json': inputs.questProps };
   // no section, no server quest file, no composition plan row
   expect(server.driftwoodQuestServer()).toBeUndefined();
   expect(Object.keys(fileValues(server.driftwoodServerRows()))).toEqual(['server/physics.json']);
@@ -41,22 +34,25 @@ test('quests on: the servers row and the page entry hold what the files and the 
   // the servers row: each part the very value its file held
   const [row, ...more] = server.driftwoodQuestServers();
   expect(more).toEqual([]);
-  expect(row).toEqual({ id: 'driftwood', frame: offFiles['server/quest-policy.json'], spots: offFiles['server/quest-spots.json'],
-    props: offFiles['server/quest-props.json'], kills: offFiles['server/kill-steps.json'], nativeFeats: true, restoring: true });
-  // the page row's entry: the composition row past its kind, its id and its page
+  expect(row).toEqual({ id: 'driftwood', frame: files['server/quest-policy.json'], spots: files['server/quest-spots.json'],
+    props: files['server/quest-props.json'], kills: files['server/kill-steps.json'], nativeFeats: true, restoring: true });
+  // the page row's entry: the composition row past its kind, its id, its page and its figures' file
+  const page = parts.driftwoodPageRows(DRIFTWOOD_LAYOUTS) as Json;
   const table = parts.driftwoodQuestTableRows(page, parts.driftwoodPageEntry(clientPlan.features)) as Json;
   const [pageRow] = table['pages'] as Json[];
-  const { kind: _kind, id, file: _file, figures: { file: _figures, ...figures }, ...entry } = offComposition as Json & { figures: Json };
-  expect(pageRow?.['id']).toBe(id);
-  expect(pageRow?.['entry']).toEqual({ ...entry, figures });
-  // the section the table replaces, as `quests` alone wrote it (the engine derives it from these rows)
+  const composition = clientPlan.features.find(feature => feature.kind === 'quest.composition') as Json | undefined;
+  expect(pageRow?.['id']).toBe(composition?.['id']);
+  const entry = pageRow?.['entry'] as Json & { figures: Json };
+  for (const key of ['kind', 'id', 'file']) expect(entry).not.toHaveProperty(key);
+  expect(entry.figures).not.toHaveProperty('file');
+  // the section the table replaces (the engine derives it from these rows)
   const onSection = server.driftwoodQuestSection();
   const out = process.env['WS_DW_QUESTS_OUT'];
   if (out !== undefined) {
     mkdirSync(dirname(out), { recursive: true });
-    writeFileSync(out, `${JSON.stringify({ offSection, section: onSection, files: Object.fromEntries(SERVER_FILES.map(name => [name, offFiles[name]])),
+    writeFileSync(out, `${JSON.stringify({ section: onSection, files,
       quests: { servers: [row], directors: table['directors'], interactionSources: table['interactionSources'], pages: [{ id: pageRow?.['id'], entry: pageRow?.['entry'] }] },
-      plan: { off: off.parts.questTableEntryRows(clientPlan.features).filter(feature => feature.kind.startsWith('quest.')), on: plan.filter(feature => feature.kind.startsWith('quest.')) } }, null, 2)}\n`);
+      plan: { on: plan.filter(feature => feature.kind.startsWith('quest.')) } }, null, 2)}\n`);
   }
 });
 

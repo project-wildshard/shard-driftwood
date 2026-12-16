@@ -53,7 +53,11 @@ export type HaPort = 'camps' | 'views'
 // room's bodies, so a save from a room on the live build would be refused at the level fingerprint. Z1 (sdk 0.10.10,
 // format 0.111) adds `unplace`. Z2 (sdk 0.10.11, format 0.112, engine 0.1.144) adds `panel`, `unwake`, `gulls`, `bodies`.
 // `movers` joins on engine v0.1.145, whose save contracts read a mover row without its `view` (f2bdd729e).
-const ON: ReadonlySet<HaPort> = new Set<HaPort>(['camps', 'views', 'swell', 'posts', 'debug', 'swept', 'verbs', 'tabs', 'wake', 'light', 'unplace', 'panel', 'unwake', 'gulls', 'bodies', 'movers']);
+// Lane zone-fix (0.118, built ahead on a scratch sdk): `names`, `quests`, `scenes`, `looks` and `creatures` join them,
+// each proven tick-equal by name in lane zone-on (W4-zone-int.md "zone-on"); `names` with `quests` needs format 0.118's
+// page entry figures to admit `catalogue` and `models` (zone-on-format-entry-figures.patch, in the cut).
+const ON: ReadonlySet<HaPort> = new Set<HaPort>(['camps', 'views', 'swell', 'posts', 'debug', 'swept', 'verbs', 'tabs', 'wake', 'light', 'unplace', 'panel', 'unwake', 'gulls', 'bodies', 'movers',
+  'names', 'quests', 'scenes', 'looks', 'creatures']);
 
 /** Whether a HOST-AUDIT port is switched on for this build. */
 export function haPort(port: HaPort): boolean {

@@ -1,5 +1,6 @@
 // HOST-AUDIT HA7 (`look.toon-day`, switch `looks`): the toon sky's day and its length leave look/toon for the one
-// `world/days` row, the row the format's own repairs write from the off build's look. Off, nothing moves.
+// `world/days` row, the row the format's own repairs write from the off build's look. `looks` is in ON (lane zone-fix):
+// the repairs' equality with the off look was proven before the flip (da0fa48); on, they find nothing left to write.
 import { FORMAT_MIGRATIONS } from '@wildshard/format/formatMigrations';
 import { afterEach, expect, test, vi } from 'vitest';
 
@@ -15,21 +16,12 @@ async function built(on: boolean): Promise<Built> {
   return { look: TOON_LOOK, days: LOOK_DAY_ROW ? { rows: { days: [toonDayRow()] } } : undefined };
 }
 
-test('off: the toon look keeps its day and length, and the build writes no world/days row', async () => {
-  const off = await built(false);
-  expect(off.look.sky['day']).toBeDefined();
-  expect(off.look.sky['cycleSeconds']).toBe(1e9);
-  expect(off.days).toBeUndefined();
-});
-
-test('on: look/toon names no day; the world/days row is what ha6-day-sky and ha6-sky-leftovers write from the off look', async () => {
-  const off = await built(false), on = await built(true);
-  const shard = { index: {}, sections: new Map<string, unknown>([['look/toon', structuredClone(off.look)], ['world/days', { rows: { days: [] } }]]), mounts: new Map<string, unknown>() };
-  const ran = FORMAT_MIGRATIONS.filter(step => ['ha6-day-sky', 'ha6-held-day', 'ha6-sky-leftovers'].includes(step.id) && step.repairs?.(shard) === true && (step.apply(shard), true)).map(step => step.id);
-  expect(ran).toEqual(['ha6-day-sky', 'ha6-sky-leftovers']);
-  expect(on.days).toEqual(shard.sections.get('world/days'));
-  const { day: _day, cycleSeconds: _cycle, ...sky } = off.look.sky;
-  expect(on.look).toEqual({ ...off.look, sky });
+test('looks is on (format 0.118): with no switch named, look/toon names no day and the build writes the world/days row', async () => {
+  const on = await built(false);
+  expect(on.look.sky).not.toHaveProperty('day');
+  expect(on.look.sky).not.toHaveProperty('cycleSeconds');
+  expect(on.days).toEqual(structuredClone((await built(true)).days));
+  expect((on.days as { rows: { days: unknown[] } }).rows.days).toHaveLength(1);
   // the repairs find nothing left to write on the switched build
   const after = { index: {}, sections: new Map<string, unknown>([['look/toon', structuredClone(on.look)], ['world/days', structuredClone(on.days)]]), mounts: new Map<string, unknown>() };
   expect(FORMAT_MIGRATIONS.filter(step => step.id.startsWith('ha6-') && step.repairs?.(after) === true).map(step => step.id)).toEqual([]);

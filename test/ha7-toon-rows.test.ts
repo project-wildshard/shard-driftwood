@@ -1,6 +1,7 @@
 // HOST-AUDIT HA7 (`look/toon`, G5, lane ha7-5): with `looks` on, the toon section's rest (fog, shadow rig, ground, sky
 // dome and puffs) is `look/look` rows (format 0.118): `look.style.fog`, `look.style.shadows`, `look.ground` and
-// `look.backdrop`, the same values the off section holds, and the build writes no `look/toon`. Off, nothing moves.
+// `look.backdrop`, the same values the off section holds, and the build writes no `look/toon`. `looks` is in ON (lane
+// zone-fix): the rows are the toon look's own values, as the off section held them (proven before the flip, da0fa48).
 import { afterEach, expect, test, vi } from 'vitest';
 
 const saved = process.env['WS_HA_PORTS'];
@@ -12,17 +13,12 @@ async function built(on: boolean): Promise<typeof import('../src/generators/toon
   return import('../src/generators/toonPresentation');
 }
 
-test('off: the build writes look/toon and no look rows', async () => {
-  const off = await built(false);
-  expect(off.TOON_SECTION).toBe(true);
-  expect(off.toonLookRows()).toBeUndefined();
-});
-
-test('on: the look rows are the off section\'s fog, rig, ground and sky (less its day), and no look/toon', async () => {
-  const { TOON_LOOK: was } = await built(false);
-  const on = await built(true);
+test('looks is on (format 0.118): with no switch named, the look rows are the toon look\'s fog, rig, ground and sky (less its day), and no look/toon', async () => {
+  const on = await built(false);
   expect(on.TOON_SECTION).toBe(false);
-  const { day: _day, cycleSeconds: _cycle, ...backdrop } = was.sky;
-  expect(on.toonLookRows()).toEqual({ fog: was.fog, shadows: was.shadows, ground: was.ground, backdrop });
-  expect(JSON.stringify(on.toonLookRows()?.backdrop)).toBe(JSON.stringify(backdrop));
+  const { TOON_LOOK: look } = on;
+  expect(look.sky).not.toHaveProperty('day');
+  expect(look.sky).not.toHaveProperty('cycleSeconds');
+  expect(on.toonLookRows()).toEqual({ fog: look.fog, shadows: look.shadows, ground: look.ground, backdrop: look.sky });
+  expect(JSON.stringify(on.toonLookRows()?.backdrop)).toBe(JSON.stringify(look.sky));
 });

@@ -1,8 +1,8 @@
 import { afterEach, expect, test, vi } from 'vitest';
 
 // HOST-AUDIT HA22 `names` (lane ha22-2; HA11, HA13): on, the island's books take the format's generic folders and the
-// quest page's figures name the catalogue and model rows; off, the shipped fixed names and the plan as it was. Read at
-// module load, as a build does.
+// quest page's figures name the catalogue and model rows. `names` is in ON (lane zone-fix), so a build with no switch
+// named takes them too. Read at module load, as a build does.
 afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
 
 const ROWS = [{ kind: 'quest.reference', id: 'ref' },
@@ -23,20 +23,15 @@ test('names on: the books take their folders and the figures name them', async (
     catalogue: 'people/catalogue/figures.json', models: 'models/world-scenes/sites.json' } }]);
 });
 
-test('names off: the shipped fixed names and the plan unchanged', async () => {
-  const { files, rows } = await books('');
-  expect(files).toEqual({ catalogue: 'people/catalogue.json', cards: 'people/cards.json',
-    groups: 'models/fixed-geometry.json', models: 'models/world-scenes.json' });
-  expect(rows).toEqual(ROWS);
+test('names is on (format 0.118): with no switch named, the books are in their folders', async () => {
+  expect(await books('')).toEqual(await books('names'));
 });
 
 // HOST-AUDIT HA11 `names` (lane dw-books): the island's baked book and its displays take the format's generic sections
 // (0.117), and the rows that name a section (the kit cards' `draws`, the continuation's `collections`) follow them.
-test('names on: the baked book and displays take the generic sections; off, the shipped ones', async () => {
-  vi.stubEnv('WS_HA_PORTS', 'names'); vi.resetModules();
-  expect((await import('../src/generators/bookFiles')).BOOK_SECTIONS).toEqual({ book: 'models/baked-blocks', displays: 'models/displays' });
+test('names on: the baked book and displays take the generic sections, with no switch named', async () => {
   vi.stubEnv('WS_HA_PORTS', ''); vi.resetModules();
-  expect((await import('../src/generators/bookFiles')).BOOK_SECTIONS).toEqual({ book: 'models/island-library', displays: 'collections/displays' });
+  expect((await import('../src/generators/bookFiles')).BOOK_SECTIONS).toEqual({ book: 'models/baked-blocks', displays: 'models/displays' });
   const { readFileSync } = await import('node:fs');
   for (const file of ['clientSections.ts', 'kitFigureCards.ts', 'lootBag.ts']) {
     const source = readFileSync(new URL(`../src/generators/${file}`, import.meta.url), 'utf8');

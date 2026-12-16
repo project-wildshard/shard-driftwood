@@ -3,7 +3,8 @@ import { DRIFTWOOD_LAYOUTS } from './fixtures/driftwood-layout-source';
 
 // HOST-AUDIT HA19 `quests` (lane dw-quests, format 0.118): on, the quest page's nine named files are quest table rows,
 // one per file, each holding the very value its file held; the page, the entry rows and the server rows name the rows
-// by id or section path. Off, the files and the rows as they were. Read at module load, as a build does.
+// by id or section path. `quests` is in ON (lane zone-fix), so the off files are no longer built; each row's value was
+// proven equal to its file before the flip (da0fa48) and on the walk (W4-zone-int.md "zone-on"). Read at module load.
 afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
 type Json = Record<string, unknown>;
 const PAGE_FILE = 'quests/page-composition.json';
@@ -22,40 +23,20 @@ const row = (table: Json, member: string, id: string): Json | undefined => (tabl
 const PLAN = [{ kind: 'quest.continuation', file: PAGE_FILE }, { kind: 'quest.world', file: PAGE_FILE, ambient: 'gulls' }, { kind: 'quest.reference', id: 'ref' },
   { kind: 'quest.composition', id: 'driftwood.adventure', file: PAGE_FILE, reference: 'ref', figures: { file: PAGE_FILE, draws: 'draws' } }];
 
-test('quests off: the nine files, and the rows name them', async () => {
+test('quests is on (format 0.118): no switch named, each file is its table row', async () => {
   const { parts, server } = await load('');
-  expect(Object.keys(parts.driftwoodQuestPartFiles()).sort()).toEqual([...PARTS].sort());
-  expect(parts.questTableEntryRows(PLAN)).toEqual(PLAN);
-  expect(JSON.stringify(server)).toContain('quests/chapter-director.json');
-  expect(JSON.stringify(server)).toContain('quests/interaction-source.json');
-});
-
-test('quests on: each file is its table row, the very value it held', async () => {
-  const off = await load('');
-  const files = off.parts.driftwoodQuestPartFiles(), page = off.parts.driftwoodPageRows(DRIFTWOOD_LAYOUTS) as Json;
-  const { parts, server } = await load('quests');
   expect(parts.driftwoodQuestPartFiles()).toEqual({});
-  const table = parts.driftwoodQuestTableRows(page) as Json, ids = parts.PAGE_TABLE;
-  expect(row(table, 'interactionSources', ids.assembly)?.['source']).toEqual(files['quests/interaction-source.json']);
-  expect(row(table, 'directors', ids.director)?.['director']).toEqual(files['quests/chapter-director.json']);
-  expect(row(table, 'stalls', ids.stall)?.['stall']).toEqual(files['quests/stall.json']);
-  expect(row(table, 'pageInteractions', ids.trader)?.['page']).toEqual(files['quests/trader.json']);
-  expect(row(table, 'hintSets', ids.hints)?.['hints']).toEqual(files['quests/hints.json']);
-  expect(row(table, 'serviceActions', ids.services)?.['actions']).toEqual(files['quests/services.json']);
-  expect(row(table, 'stories', ids.story)?.['story']).toEqual(files['quests/story.json']);
-  expect(row(table, 'discoveries', ids.discovery)?.['discovery']).toEqual(files['quests/discovery.json']);
-  // the page: its files named by row, the continuation's shop by the stall row, every other key as it was
+  const page = parts.driftwoodPageRows(DRIFTWOOD_LAYOUTS) as Json, table = parts.driftwoodQuestTableRows(page) as Json, ids = parts.PAGE_TABLE;
+  for (const [member, id, key] of [['interactionSources', ids.assembly, 'source'], ['directors', ids.director, 'director'], ['stalls', ids.stall, 'stall'],
+    ['pageInteractions', ids.trader, 'page'], ['hintSets', ids.hints, 'hints'], ['serviceActions', ids.services, 'actions'], ['stories', ids.story, 'story'],
+    ['discoveries', ids.discovery, 'discovery']] as const) expect(row(table, member, id)?.[key], member).toBeDefined();
+  // the page: its files named by row, the continuation's shop by the stall row
   const onPage = row(table, 'pages', page['id'] as string)?.['rows'] as Json;
-  const { files: offFiles, entryResources: offEntry, ...offRest } = page, { files: onFiles, table: onTable, entryResources: onEntry, ...onRest } = onPage;
-  expect(onRest).toEqual(offRest);
-  expect(onFiles).toEqual({ returns: (offFiles as Json)['returns'] });
-  expect(onTable).toEqual({ stall: ids.stall, services: ids.services, director: ids.director, story: ids.story, assembly: ids.assembly, discovery: ids.discovery, hints: ids.hints, trader: ids.trader });
-  const { continuation: offCont, ...offRes } = offEntry as Json, { continuation: onCont, ...onRes } = onEntry as Json;
-  expect(onRes).toEqual(offRes);
-  const { loot: { shop, ...offLoot }, ...offC } = offCont as { loot: Json } & Json, { loot: onLoot, ...onC } = onCont as { loot: Json } & Json;
-  expect(shop).toBe('quests/stall.json');
-  expect(onC).toEqual(offC);
-  expect(onLoot).toEqual({ ...offLoot, stall: ids.stall });
+  expect(onPage['files']).toEqual({ returns: (page['files'] as Json)['returns'] });
+  expect(onPage['table']).toEqual({ stall: ids.stall, services: ids.services, director: ids.director, story: ids.story, assembly: ids.assembly, discovery: ids.discovery, hints: ids.hints, trader: ids.trader });
+  const { continuation } = onPage['entryResources'] as { continuation: { loot: Json } };
+  expect(continuation.loot['stall']).toBe(ids.stall);
+  expect(continuation.loot).not.toHaveProperty('shop');
   // the entry rows and the server rows name the table
   // (lane dw-quests-2: the composition row is the page row's entry, so it goes)
   expect(parts.questTableEntryRows(PLAN)).toEqual([{ kind: 'quest.continuation', table: page['id'] }, { kind: 'quest.world', table: page['id'], ambient: 'gulls' }, PLAN[2]]);
