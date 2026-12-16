@@ -34,7 +34,10 @@ export type HaPort = 'camps' | 'views'
   // HA22 (lane ha22-2; HA11, HA13): the figure catalogue, kit cards, fixed geometry groups and model rows under the
   // format's generic book folders (bookFiles.ts), and the quest page's figures name the catalogue and model rows. Needs
   // format 0.117 and its engine reader (the figures row's `catalogue`, `models`).
-  | 'names';
+  | 'names'
+  // HOST-AUDIT HA13 (lane ha13-2): the baked plans, building life and streamed cover under the format's generic folders
+  // (sceneFiles.ts); the rows that read them name them. Needs format 0.118; the engine reads the named files already.
+  | 'scenes';
 
 // Wave 2's cut (format 0.110, engine v0.1.138, sdk 0.10.8) carries every reader. `stands` stays off: it reorders a live
 // room's bodies, so a save from a room on the live build would be refused at the level fingerprint. Z1 (sdk 0.10.10,

@@ -92,6 +92,7 @@ import { driftwoodNavigation } from './navigation';
 import { driftwoodBootProgram } from './bootProgram';
 import swords from '../data/nativeSwords.json' with { type: 'json' };
 import { BOOK_FILES, namedFigureFiles } from './bookFiles';
+import { SCENE_FILES } from './sceneFiles';
 
 
 const placed = enemyPlacements();
@@ -119,7 +120,7 @@ function viewPlanFeatures(all: readonly Record<string, unknown>[]): Record<strin
 }
 const placements = emitNamedBlobs([nameBlob('actors/page-life.json', 'json', new TextEncoder().encode(encodeCanonicalJson(PAGE_LIFE))),
 
-  nameBlob('world/cover-composition.json', 'json', new TextEncoder().encode(JSON.stringify(coverCompositionRows(coverComposition)))),
+  nameBlob(SCENE_FILES.cover, 'json', new TextEncoder().encode(JSON.stringify(coverCompositionRows(coverComposition)))),
 
   nameBlob('scenes/zipline.json', 'json', sceneBytes(driftwoodPierScenes().zipScene)),
   nameBlob('scenes/moorings.json', 'json', sceneBytes({ scene: { version: 1, root: 'root', nodes: [{ kind: 'group', id: 'root', children: ['lines'] }, { kind: 'mesh', id: 'lines', geometry: 'lines', material: 'still', missing: 'empty', castShadow: true }], materials: [{ kind: 'port', id: 'still', source: 'still' }] }, imports: [] })),
@@ -127,7 +128,7 @@ const placements = emitNamedBlobs([nameBlob('actors/page-life.json', 'json', new
 
 
   nameBlob(BOOK_FILES.catalogue, 'json', new TextEncoder().encode(encodeCanonicalJson(FIGURE_CATALOGUE))),
-  nameBlob('world/building-life.json', 'json', new TextEncoder().encode(encodeCanonicalJson(buildingLife))),
+  nameBlob(SCENE_FILES.buildingLife, 'json', new TextEncoder().encode(encodeCanonicalJson(buildingLife))),
   nameBlob('scenes/wreck.json', 'json', new TextEncoder().encode(encodeCanonicalJson(wreckScene))),
   nameBlob('scenes/trail.json', 'json', new TextEncoder().encode(encodeCanonicalJson(trailScene))),
   nameBlob('scenes/cove.json', 'json', new TextEncoder().encode(encodeCanonicalJson(coveScene))),
