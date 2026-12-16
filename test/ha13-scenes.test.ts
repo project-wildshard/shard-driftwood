@@ -37,3 +37,16 @@ test('no generator names the files but sceneFiles; the stages and blobs name its
     expect(read(file), file).not.toMatch(/world\/(?:island\/plan-|building-life\.json|cover-composition\.json)/u);
   }
 });
+
+// HOST-AUDIT HA13 `scenes` (lane ha13-3): on, the named-place binding rides on the sets row as `bind` (format 0.118) and
+// the plan has no `world.bind-sets` row; off, the shipped row.
+test('scenes moves the binding onto the sets row', async () => {
+  const plan = { version: 1, features: [{ kind: 'world.bind-sets', placed: ['hut'], groups: [], quest: 'q' }, { kind: 'world.updates' }] };
+  const sets = { kind: 'world.sets', rows: [] };
+  vi.stubEnv('WS_HA_PORTS', 'scenes'); vi.resetModules();
+  const on = await import('../src/generators/sceneFiles');
+  expect(on.sceneBinding(plan.features, sets)).toEqual({ features: [{ kind: 'world.updates' }], sets: { ...sets, bind: { placed: ['hut'], groups: [], quest: 'q' } } });
+  vi.stubEnv('WS_HA_PORTS', ''); vi.resetModules();
+  const off = await import('../src/generators/sceneFiles');
+  expect(off.sceneBinding(plan.features, sets)).toEqual({ features: plan.features, sets });
+});
