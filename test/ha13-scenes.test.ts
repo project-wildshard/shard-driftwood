@@ -50,3 +50,16 @@ test('scenes moves the binding onto the sets row', async () => {
   const off = await import('../src/generators/sceneFiles');
   expect(off.sceneBinding(plan.features, sets)).toEqual({ features: plan.features, sets });
 });
+
+// HOST-AUDIT HA13 `scenes` (lane ha13-3): on, the baked tile rows live in `world/scenes` as `bakedTiles` (format 0.118)
+// and the plan has no `world.baked` row; off, the shipped row.
+test('scenes moves the baked rows into the scene section', async () => {
+  const rows = [{ id: 'cove' }], scenes = { version: 1 };
+  vi.stubEnv('WS_HA_PORTS', 'scenes'); vi.resetModules();
+  const on = await import('../src/generators/sceneFiles');
+  expect(on.sceneBaked(rows, scenes)).toEqual({ plan: [], scenes: { version: 1, bakedTiles: rows } });
+  expect(on.sceneBaked([], scenes)).toEqual({ plan: [], scenes });
+  vi.stubEnv('WS_HA_PORTS', ''); vi.resetModules();
+  const off = await import('../src/generators/sceneFiles');
+  expect(off.sceneBaked(rows, scenes)).toEqual({ plan: [{ kind: 'world.baked', rows }], scenes });
+});

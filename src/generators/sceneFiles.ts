@@ -21,3 +21,12 @@ export function sceneBinding<Feature extends Row, Sets extends Row>(features: re
   const { kind: _kind, ...bind } = binding;
   return { features: features.filter(row => row !== binding), sets: { ...sets, bind } };
 }
+
+// HOST-AUDIT HA13 `scenes` (lane ha13-3): the island's baked tile rows live in `world/scenes` as `bakedTiles` (format
+// 0.118); the engine stands the baked feature from the section, so the plan drops its `world.baked` row. Off, the
+// shipped row.
+export function sceneBaked<Rows extends readonly unknown[], Scenes extends object>(rows: Rows, scenes: Scenes | undefined): { plan: { kind: 'world.baked'; rows: Rows }[]; scenes: Scenes | undefined } {
+  if (rows.length === 0) return { plan: [], scenes };
+  if (!SCENES || scenes === undefined) return { plan: [{ kind: 'world.baked', rows }], scenes };
+  return { plan: [], scenes: { ...scenes, bakedTiles: rows } };
+}
