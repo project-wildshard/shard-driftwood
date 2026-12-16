@@ -18,7 +18,8 @@ test('a port outside ON is off until WS_HA_PORTS names it for a proof build; the
   expect(haPort('stands')).toBe(true);
 });
 
-test('switch bodies: the quest family names no body-scripts row, every other row in its place', async () => {
+// the quest family's server rows are the quest table's once `quests` is on (dw-quests-2); this half goes with its delete
+test.skipIf(haPort('quests'))('switch bodies: the quest family names no body-scripts row, every other row in its place', async () => {
   const { driftwoodQuestServer } = await import('../src/generators/nativeServer');
   // `bodies` is in ON (Z2): the quest family's hosts stand without the body-scripts row (the engine reader stands the
   // scripts from `sim/bodies` and `sim/scripts`); the other rows were proven in their place before the flip

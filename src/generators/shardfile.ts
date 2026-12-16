@@ -33,7 +33,7 @@ import { haPort } from './haPorts';
 import { GULL_GUIDE } from './discovery';
 import { STYLE_LIGHT, toonLightStyle } from './toonLight';
 import { LOOK_DAY_ROW, toonDayRow } from './toonDay';
-import { toonLookRows, withoutToonRows } from './toonPresentation';
+import { toonLookRows } from './toonPresentation';
 
 import { FLOCK_PAGES } from './flockViews';
 
@@ -142,7 +142,7 @@ const declaration = {
 // ONE-FORMAT OF22b4: with the roster as rows the declaration passes 100,000 JSON nodes while its look graphs are inline
 // (20,000 of them). The build lowers those graphs into graph files (D74) before admission, so the declaration is checked
 // in that lowered form and handed to the build inline, as before.
-parseShardfile(withoutToonRows(lowerMaterialGraphs(declaration).declaration));
+parseShardfile(lowerMaterialGraphs(declaration).declaration);
 return declaration as unknown as ReturnType<typeof parseShardfile>;
 }
 // oxlint-disable-next-line import/no-default-export -- Offline callers supply the same admitted fixed-world rows.

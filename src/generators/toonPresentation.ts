@@ -45,12 +45,3 @@ export function toonLookRows(): { fog: typeof TOON_LOOK.fog; shadows: typeof TOO
   const { day: _day, cycleSeconds: _cycle, ...backdrop } = sky;
   return { fog, shadows, ground, backdrop };
 }
-
-/** The declaration as the pinned format (0.112) parses it: the toon look rows (format 0.118) held out, as Nalati's
- *  `parseLowered` holds its lowered rows. The build hands the rows on unchanged. */
-export function withoutToonRows<Declaration extends { readonly look: object }>(declaration: Declaration): Declaration {
-  if (TOON_SECTION) return declaration;
-  const { ground: _ground, backdrop: _backdrop, style, ...look } = declaration.look as { ground?: unknown; backdrop?: unknown; style?: { fog?: unknown; shadows?: unknown } };
-  const { fog: _fog, shadows: _shadows, ...kept } = style ?? {};
-  return { ...declaration, look: { ...look, ...(style === undefined ? {} : { style: kept }) } };
-}
