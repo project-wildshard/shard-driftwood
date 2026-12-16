@@ -14,8 +14,9 @@ const load = async (ports: string) => {
   vi.stubEnv('WS_HA_PORTS', ports);
   vi.resetModules();
   const parts = await import('../src/generators/questTableParts');
-  const { driftwoodQuestServer } = await import('../src/generators/nativeServer');
-  return { parts, server: driftwoodQuestServer() };
+  // lane dw-quests-2: on, the section is the table's; its rows as the engine derives them
+  const { driftwoodQuestSection } = await import('../src/generators/nativeServer');
+  return { parts, server: driftwoodQuestSection() };
 };
 const row = (table: Json, member: string, id: string): Json | undefined => (table[member] as Json[] | undefined)?.find(entry => entry['id'] === id);
 const PLAN = [{ kind: 'quest.continuation', file: PAGE_FILE }, { kind: 'quest.world', file: PAGE_FILE, ambient: 'gulls' }, { kind: 'quest.reference', id: 'ref' },
@@ -56,8 +57,9 @@ test('quests on: each file is its table row, the very value it held', async () =
   expect(onC).toEqual(offC);
   expect(onLoot).toEqual({ ...offLoot, stall: ids.stall });
   // the entry rows and the server rows name the table
-  expect(parts.questTableEntryRows(PLAN)).toEqual([{ kind: 'quest.continuation', table: page['id'] }, { kind: 'quest.world', table: page['id'], ambient: 'gulls' }, PLAN[2],
-    { kind: 'quest.composition', id: 'driftwood.adventure', table: page['id'], reference: 'ref', figures: { draws: 'draws' } }]);
+  // (lane dw-quests-2: the composition row is the page row's entry, so it goes)
+  expect(parts.questTableEntryRows(PLAN)).toEqual([{ kind: 'quest.continuation', table: page['id'] }, { kind: 'quest.world', table: page['id'], ambient: 'gulls' }, PLAN[2]]);
+  expect(parts.driftwoodPageEntry(PLAN)).toEqual({ reference: 'ref', figures: { draws: 'draws' } });
   const text = JSON.stringify(server);
   for (const file of PARTS) expect(text).not.toContain(file);
   expect(text).toContain(JSON.stringify({ section: 'quests/quests', path: ['quests', 'directors', '0', 'director'] }));

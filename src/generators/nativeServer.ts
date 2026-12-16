@@ -66,8 +66,14 @@ function driftwoodNativeAssembly(inputs: ReturnType<typeof nativeInputs>): Nativ
 const UNWAKE = haPort('unwake');
 if (UNWAKE && !haPort('panel')) throw new Error('HA19: unwake needs panel (the page reads the wake file without it)');
 
-/** FORMAT-PRUNE FP16 (ONE-FORMAT OF17b3): the quest family's rows, in install order, as the `server/quest` section holds them. */
-export function driftwoodQuestServer(): { version: 1; hosts: NativeAssemblyPlan['features'] } {
+/** FORMAT-PRUNE FP16 (ONE-FORMAT OF17b3): the quest family's rows, in install order, as the `server/quest` section holds
+ *  them. HOST-AUDIT HA19 (`quests`, lane dw-quests-2, format 0.118): none, as the quest table's `servers` row serves the
+ *  quest (driftwoodQuestServers) and the engine stands these very rows from it. */
+export function driftwoodQuestServer(): { version: 1; hosts: NativeAssemblyPlan['features'] } | undefined {
+  return QUESTS ? undefined : driftwoodQuestSection();
+}
+/** The section's rows, as written off; on, the rows the engine derives from the table (the proof's old side). */
+export function driftwoodQuestSection(): { version: 1; hosts: NativeAssemblyPlan['features'] } {
   const quest = driftwoodNativeInputs().nativeQuest;
   return { version: 1, hosts: [
     // HOST-AUDIT HA19 (switch `unwake`): the Captain's fight names its own flags and the page draws its panel, so no wake row
@@ -80,13 +86,29 @@ export function driftwoodQuestServer(): { version: 1; hosts: NativeAssemblyPlan[
       counters: { file: 'quests/achievements.json' }, nativeFeats: true, props: { file: 'server/quest-props.json' }, restoring: true }] };
 }
 
+/** HOST-AUDIT HA19 (`quests`, lane dw-quests-2, format 0.118): the quest table's `servers` row: the quest policy as the
+ *  composition's frame (Driftwood's has no owner rows), its spot table, its props, its kill steps, and the two switches
+ *  its section's composition row set. The engine derives the section's three rows from it: the reward director's chapter
+ *  over the table's director row, the kill steps, and the composition. None off. */
+export function driftwoodQuestServers(): readonly Record<string, unknown>[] {
+  if (!QUESTS) return [];
+  // the derived rows name no wake file and stand no body-scripts row
+  if (!UNWAKE || !haPort('bodies')) throw new Error('HA19 quests: the table serves the quest only with unwake and bodies on');
+  const inputs = driftwoodNativeInputs();
+  return [{ id: 'driftwood', frame: inputs.nativeQuest, spots: inputs.nativeQuestSpots, props: inputs.questProps, kills: inputs.questKillSteps,
+    nativeFeats: true, restoring: true }];
+}
+
+/** The server class's rows by file name; with `quests` on, only the physics (the quest's four are the table's). */
+export function driftwoodServerRows(): ReadonlyMap<string, unknown> {
+  const inputs = driftwoodNativeInputs();
+  return new Map<string, unknown>([['server/physics.json', inputs.physics], ...(QUESTS ? [] : [
+    ['server/kill-steps.json', inputs.questKillSteps], ['server/quest-policy.json', inputs.nativeQuest], ['server/quest-spots.json', inputs.nativeQuestSpots], ['server/quest-props.json', inputs.questProps]] as const)]);
+}
 /** Driftwood's server class (J91): the plan and the rows it names, on no client path. */
 export function driftwoodServerFiles(): ServerBlob[] {
-  const inputs = driftwoodNativeInputs();
-  const rows = new Map<string, unknown>([['server/physics.json', inputs.physics],
-    ['server/kill-steps.json', inputs.questKillSteps], ['server/quest-policy.json', inputs.nativeQuest], ['server/quest-spots.json', inputs.nativeQuestSpots], ['server/quest-props.json', inputs.questProps]]);
   // FORMAT-PRUNE FP21: no plan file; the world's settings are the server/world section (driftwoodServerWorld)
-  return [...rows].map(([name, value]) => serverBlob(name, { schema: NATIVE_ASSEMBLY_DATA_SCHEMA, value }));
+  return [...driftwoodServerRows()].map(([name, value]) => serverBlob(name, { schema: NATIVE_ASSEMBLY_DATA_SCHEMA, value }));
 }
 
 /** FORMAT-PRUNE FP21: the native world's own settings (level, terrain, bake, collision, entries), as `server/world` holds them. */

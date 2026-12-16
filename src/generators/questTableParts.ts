@@ -74,21 +74,35 @@ function tablePage(page: Record<string, unknown>): Record<string, unknown> {
   if (shop !== STALL_FILE) throw new Error(`HA19 quests: the continuation's shop is ${String(shop)}, not the stall file`);
   return { ...rest, files: kept, table: { ...PAGE_TABLE }, entryResources: { ...entryResources, continuation: { ...entryResources.continuation, loot: { ...loot, stall: PAGE_TABLE.stall } } } };
 }
-/** The quest page's files as quest table rows (none when off). */
-export function driftwoodQuestTableRows(page: { readonly id: string } & Record<string, unknown>): Record<string, readonly unknown[]> {
+/** The quest page's files as quest table rows (none when off). HOST-AUDIT HA19 (lane dw-quests-2, format 0.118): the page
+ *  row carries its `entry` (driftwoodPageEntry), so no plan row names the page. */
+export function driftwoodQuestTableRows(page: { readonly id: string } & Record<string, unknown>, entry?: Record<string, unknown>): Record<string, readonly unknown[]> {
   if (!QUESTS) return {};
   const values = questPartValues();
   return { interactionSources: [{ id: PAGE_TABLE.assembly, source: values['quests/interaction-source.json'] }], directors: [{ id: PAGE_TABLE.director, director: values['quests/chapter-director.json'] }],
     stalls: [{ id: PAGE_TABLE.stall, stall: values[STALL_FILE] }], pageInteractions: [{ id: PAGE_TABLE.trader, page: values['quests/trader.json'] }],
     hintSets: [{ id: PAGE_TABLE.hints, hints: values['quests/hints.json'] }], serviceActions: [{ id: PAGE_TABLE.services, actions: values['quests/services.json'] }],
     stories: [{ id: PAGE_TABLE.story, story: values['quests/story.json'] }], discoveries: [{ id: PAGE_TABLE.discovery, discovery: values['quests/discovery.json'] }],
-    pages: [{ id: page.id, rows: tablePage(page) }] };
+    pages: [{ id: page.id, rows: tablePage(page), ...entry === undefined ? {} : { entry } }] };
 }
 
 type PlanRow = { readonly kind: string } & Record<string, unknown>;
-/** The plan's entry rows: on, each that read the page file names the `pages` row instead (the page's id). */
+/** The plan's entry rows: on, each that read the page file names the `pages` row instead (the page's id). HOST-AUDIT
+ *  HA19 (lane dw-quests-2): and the `quest.composition` row goes, as the page row's `entry` holds it. */
 export function questTableEntryRows<Row extends PlanRow>(rows: readonly Row[]): Row[] {
   if (!QUESTS) return [...rows];
+  return tableEntryRows(rows).filter(row => row.kind !== 'quest.composition');
+}
+/** HOST-AUDIT HA19 (lane dw-quests-2, format 0.118): the page row's `entry`, what its composition plan row held past its
+ *  kind, its id and its page: the places reference and the figures, which read the page row's own rows. One source:
+ *  the plan's own row, so the two cannot drift. */
+export function driftwoodPageEntry<Row extends PlanRow>(rows: readonly Row[]): Record<string, unknown> {
+  const composition = tableEntryRows(rows).find(row => row.kind === 'quest.composition');
+  if (composition === undefined) throw new Error('HA19 quests: the plan has no quest composition');
+  const { kind: _kind, id: _id, table: _table, ...entry } = composition as PlanRow;
+  return entry;
+}
+function tableEntryRows<Row extends PlanRow>(rows: readonly Row[]): Row[] {
   const page = rows.find(row => row.kind === 'quest.composition')?.['id'];
   if (typeof page !== 'string') throw new Error('HA19 quests: the plan has no quest composition');
   return rows.map((row): Row => {

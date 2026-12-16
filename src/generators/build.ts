@@ -3,7 +3,10 @@ import { driftwoodGuestFiles, driftwoodGuestRows } from './guestPrograms';
 import type { ProjectGenerationContext } from '@wildshard/sdk/projectGeneration';
 import type { Shardfile } from '@wildshard/format/shardSchema';
 import { driftwoodShardfileRows } from './shardfile';
-import { QUESTS, driftwoodPageRows, driftwoodQuestTableRows } from './questTableParts';
+import { QUESTS, driftwoodPageEntry, driftwoodPageRows, driftwoodQuestTableRows } from './questTableParts';
+import { driftwoodQuestServers } from './nativeServer';
+import { namedFigureFiles } from './bookFiles';
+import clientPlan from '../data/clientPlan.json' with { type: 'json' };
 import { driftwoodFixedShardfile } from './fixedShardfile';
 import { driftwoodFixedFiles } from './fixedProgram';
 import { driftwoodFixedLayouts } from './fixedLayouts';
@@ -22,5 +25,7 @@ export async function build(ctx: ProjectGenerationContext): Promise<Shardfile> {
     await driftwoodCreatureSkinStep(ctx, skinSpecies([...ROSTER_SPECIES, CAPTAIN_SPECIES]), captainCoat.file.hash));
   // HOST-AUDIT HA19 (`quests`): the quest page's files join the quest table (questTableParts.ts); the format past the
   // pin admits the rows, so the shard's own type does not name them
-  return QUESTS ? { ...shard, quests: { ...shard.quests, ...driftwoodQuestTableRows(driftwoodPageRows(layouts)) } as unknown as Shardfile['quests'] } : shard;
+  // HOST-AUDIT HA19 (lane dw-quests-2): with the page row's entry (the plan's composition row) and the servers row
+  return QUESTS ? { ...shard, quests: { ...shard.quests, ...driftwoodQuestTableRows(driftwoodPageRows(layouts), driftwoodPageEntry(namedFigureFiles(clientPlan.features))),
+    servers: driftwoodQuestServers() } as unknown as Shardfile['quests'] } : shard;
 }
