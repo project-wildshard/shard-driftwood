@@ -1,6 +1,7 @@
 import { serverBlob, type NativeAssemblyPlan, type ServerBlob } from '@wildshard/sdk/blobs';
 import { NATIVE_ASSEMBLY_DATA_SCHEMA } from '@wildshard/format/nativeAssembly';
 import { haPort } from './haPorts';
+import { QUESTS, TABLE_DIRECTOR, TABLE_INTERACT } from './questTableParts';
 import mixedPopulation from '../data/mixedPopulation.json' with { type: 'json' };
 import nativePopulationPolicy from '../data/nativePopulationPolicy.json' with { type: 'json' };
 import questKillSteps from '../data/questKillSteps.json' with { type: 'json' };
@@ -70,11 +71,12 @@ export function driftwoodQuestServer(): { version: 1; hosts: NativeAssemblyPlan[
   const quest = driftwoodNativeInputs().nativeQuest;
   return { version: 1, hosts: [
     // HOST-AUDIT HA19 (switch `unwake`): the Captain's fight names its own flags and the page draws its panel, so no wake row
-    { host: 'quest.chapter', id: quest.reward.director, rows: { file: 'quests/chapter-director.json' }, ...(UNWAKE ? {} : { wake: { file: 'quests/wake-boss.json' } }), reward: quest.reward.channels },
+    { host: 'quest.chapter', id: quest.reward.director, rows: QUESTS ? TABLE_DIRECTOR : { file: 'quests/chapter-director.json' }, ...(UNWAKE ? {} : { wake: { file: 'quests/wake-boss.json' } }), reward: quest.reward.channels },
     { host: 'quest.kill-steps', rows: { file: 'server/kill-steps.json' }, counters: { file: 'quests/achievements.json' } },
     // HOST-AUDIT HA19 (switch `bodies`): the engine stands the body scripts from their sections, at this row's place
     ...(haPort('bodies') ? [] : [{ host: 'quest.body-scripts' } as const]),
-    { host: 'quest.composition', table: { file: 'quests/interaction-source.json', path: ['constants', 'interact'] }, rows: { file: 'server/quest-policy.json' }, spots: { file: 'server/quest-spots.json' }, readSpots: true,
+    // HOST-AUDIT HA19 (`quests`): the director and the interactables are quest table rows (questTableParts.ts)
+    { host: 'quest.composition', table: QUESTS ? TABLE_INTERACT : { file: 'quests/interaction-source.json', path: ['constants', 'interact'] }, rows: { file: 'server/quest-policy.json' }, spots: { file: 'server/quest-spots.json' }, readSpots: true,
       counters: { file: 'quests/achievements.json' }, nativeFeats: true, props: { file: 'server/quest-props.json' }, restoring: true }] };
 }
 
