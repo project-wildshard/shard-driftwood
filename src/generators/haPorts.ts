@@ -30,7 +30,14 @@ export type HaPort = 'camps' | 'views'
   | 'bodies'
   // HA13 (G1): each `world/movers` row names the owner it poses (`view`), so the `world.movers` plan row goes. Needs
   // format 0.112 and its engine reader.
-  | 'movers';
+  | 'movers'
+  // HA22 (lane ha22-2; HA11, HA13): the figure catalogue, kit cards, fixed geometry groups and model rows under the
+  // format's generic book folders (bookFiles.ts), and the quest page's figures name the catalogue and model rows. Needs
+  // format 0.117 and its engine reader (the figures row's `catalogue`, `models`).
+  | 'names'
+  // HOST-AUDIT HA19 (lane dw-quests, format 0.118): the quest page's nine named files are quest table rows
+  // (questTableParts.ts); the page, the entry rows and the server rows name the rows. Needs format 0.118's readers.
+  | 'quests';
 
 // Wave 2's cut (format 0.110, engine v0.1.138, sdk 0.10.8) carries every reader. `stands` stays off: it reorders a live
 // room's bodies, so a save from a room on the live build would be refused at the level fingerprint. Z1 (sdk 0.10.10,

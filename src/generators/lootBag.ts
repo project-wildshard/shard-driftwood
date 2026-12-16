@@ -1,6 +1,7 @@
 import { authorFormatRows } from '@wildshard/sdk/formatJsonSchema';
 import { DRIFTWOOD_LOOT as loot } from './loot';
 import continuation from '../data/questContinuation.json' with { type: 'json' };
+import { BOOK_FILES } from './bookFiles';
 
 type LootBagRows = ReturnType<typeof authorFormatRows<'lootBag.LootBagSchema'>>;
 
@@ -11,5 +12,5 @@ export function driftwoodLootBag(): LootBagRows {
 }
 /** Keep the continuation's ordering and native grants/keepsakes unchanged. */
 export function driftwoodQuestContinuation(): ReturnType<typeof authorFormatRows<'questContinuation.QuestContinuationSchema'>> {
-  return authorFormatRows('questContinuation.QuestContinuationSchema', { ...continuation, loot: { ...continuation.loot, bag: driftwoodLootBag() } });
+  return authorFormatRows('questContinuation.QuestContinuationSchema', { ...continuation, cosmetics: { ...continuation.cosmetics, file: BOOK_FILES.models }, loot: { ...continuation.loot, bag: driftwoodLootBag() } });
 }

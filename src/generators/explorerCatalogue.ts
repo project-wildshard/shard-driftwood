@@ -1,5 +1,6 @@
 import authoredArms from '../data/heldArms.json' with { type: 'json' };
 import { explorerCatalogueRows as parseExplorerCatalogue } from '@wildshard/sdk/rows';
+import { BOOK_FILES } from './bookFiles';
 
 /** Ordered references retain the original native specimen order. */
 export const EXPLORER_CATALOGUE: ReturnType<typeof parseExplorerCatalogue> = parseExplorerCatalogue({
@@ -52,7 +53,7 @@ export const EXPLORER_CATALOGUE: ReturnType<typeof parseExplorerCatalogue> = par
       ]
     }
     ,{kind:'posed',file:'look/gull-draw.json',source:'product'},
-    {kind:'kit-figure',file:'people/cards.json',figure:'castaway',copies:1,drawnAs:'single'},
+    {kind:'kit-figure',file:BOOK_FILES.cards,figure:'castaway',copies:1,drawnAs:'single'},
     ...authoredArms.weapons.map(weapon => ({kind:'held',item:weapon.item})),
     {kind:'collection',library:'driftwood.island',model:'chime',copies:0,drawnAs:'single'},
     {kind:'collection',library:'driftwood.island',model:'plaques',copies:0,drawnAs:'single'},

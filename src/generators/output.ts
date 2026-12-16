@@ -1,5 +1,5 @@
 import { driftwoodPlacementPages } from './placementPages';
-import { questPageCompositionRows, coverCompositionRows, questHintRows as parseQuestHintRows, questServiceRows as parseQuestServiceActions, questPageInteractionRows as parseQuestPageInteractions, achievementCounterRows as parseAchievementCounterData } from '@wildshard/sdk/rows';
+import { coverCompositionRows, achievementCounterRows as parseAchievementCounterData } from '@wildshard/sdk/rows';
 import { driftwoodFixedModelOutput } from './fixedModels';
 import { driftwoodSceneModelOutput } from './sceneModelProgram';
 import type { ProjectGenerationContext } from '@wildshard/sdk/projectGeneration';
@@ -13,31 +13,21 @@ import { FLOCK_IO_BYTES, FLOCK_PAGES, driftwoodFlockModule, flockViewRows, withF
 import { driftwoodWorldUpdates } from './worldUpdates';
 import { GULL_DRAW } from './gullDraw';
 import { FISH_DRAW } from './fishDraw';
-import pageComposition from '../data/questPageComposition.json' with { type: 'json' };
-import { driftwoodQuestContinuation } from './lootBag';
-import { driftwoodQuestWorld } from './questWorld';
-import questFrames from '../data/questFrames.json' with { type: 'json' };
-import questEvents from '../data/questEvents.json' with { type: 'json' };
-import questDeaths from '../data/questDeaths.json' with { type: 'json' };
 import mixedPopulation from '../data/mixedPopulation.json' with { type: 'json' };
 import { driftwoodJsonBlob as nameBlob } from './namedSchemas';
 import { driftwoodPhysicsFloor, driftwoodPhysicsSources, driftwoodPhysicsOwnedSources, driftwoodProofLateRoots } from './physics';
 import { WAKE_ENCOUNTER } from './wakeEncounter';
 import { EXPLORER_CATALOGUE } from './explorerCatalogue';
-import authoredSpots from '../data/spotsRows.json' with { type: 'json' };
-import { CHAPTER_DIRECTOR } from './chapterDirector';
 import { PAGE_LIFE } from './pageLife';
 import coverComposition from '../data/coverComposition.json' with { type: 'json' };
 import { worldSceneRecipe as parseWorldScene } from '@wildshard/sdk/worldScenes';
 import { driftwoodPierScenes } from './pierScenesBank';
 import { driftwoodFoliageSceneOutput } from './foliageScenesBank';
 import { FIGURE_CATALOGUE } from './figureCatalogue';
-import { driftwoodQuestFigures } from './questFigures';
 import { driftwoodBridgeSway } from './bridgeSway';
 import { scriptV2Revisions } from '@wildshard/sdk/decisionScripts';
 import { driftwoodMoverOwners, withMoverViews } from './moverOwners';
 import { driftwoodKitFigureCards } from './kitFigureCards';
-import { QUEST_SERVICES } from './questServiceEffects';
 import { TOON_LOOK } from './toonPresentation';
 import { returnModuleOptions, returnProjectionRow } from './returnProgram';
 import { DRIFTWOOD_DIRECTOR_PAGES, driftwoodGuestFiles, driftwoodGuestRows, type DriftwoodGuestRows } from './guestPrograms';
@@ -57,21 +47,15 @@ import { driftwoodSceneBankOutput, driftwoodSceneBanksCached, type DriftwoodScen
 import cascadeScene from '../data/cascadeScene.json' with { type: 'json' };
 import { driftwoodHeldArms } from './heldArms';
 import type { DriftwoodFixedLayouts } from './fixedLayouts';
-import questHints from '../data/questHints.json' with { type: 'json' };
 import fixedInventory from '../data/fixedGeometry.json' with { type: 'json' };
 import strings from '../data/strings.json' with { type: 'json' };
 import directorData from '../data/director.json' with { type: 'json' };
 import directorStages from '../data/finaleStages.json' with { type: 'json' };
 import { MONKEY_CLIPS as monkeyClips } from './monkeyClips';
-import { TRADER_STALL as traderStall } from './questShop';
-import { PAGE_STORY } from './pageStory';
 import { BARREL_DECISION, BARREL_BODIES } from './barrelDecision';
 import { CAPTAIN_DECISION, CAPTAIN_MOVES, CAPTAIN_STRIKES, CAPTAIN_TARGETS } from './captainDecision';
 import { driftwoodPosts } from './declaredCaptain';
 import { completionRows, placeSetRows } from './completion';
-import { TRADER_PAGE } from './traderPage';
-import { DRIFTWOOD_PLACES, GUIDE } from './discovery';
-import { DRIFTWOOD_INTERACT, SEA_GLASS_COUNT, SHARD_FLAGS } from './interactables';
 import { DRIFTWOOD_MODES } from './modes';
 import { captureDriftwoodMovers } from './movers';
 
@@ -91,6 +75,8 @@ import { driftwoodGroundDeclaration } from './groundDeclaration';
 import { driftwoodNavigation } from './navigation';
 import { driftwoodBootProgram } from './bootProgram';
 import swords from '../data/nativeSwords.json' with { type: 'json' };
+import { BOOK_FILES, namedFigureFiles } from './bookFiles';
+import { QUESTS, driftwoodPageRows, driftwoodQuestPartFiles, questTableEntryRows } from './questTableParts';
 
 
 const placed = enemyPlacements();
@@ -125,36 +111,38 @@ const placements = emitNamedBlobs([nameBlob('actors/page-life.json', 'json', new
   ...['palms', 'hibiscus', 'reef', 'logs'].map(kind => nameBlob(`scenes/${kind}.json`, 'json', sceneBytes({ scene: { version: 1, root: 'root', nodes: [{ kind: 'group', id: 'root', children: ['mesh'] }, { kind: 'mesh', id: 'mesh', name: kind === 'reef' ? 'seabed' : kind === 'logs' ? 'ground-cover-driftwood' : kind, geometry: 'plant', material: 'plant', missing: 'empty', castShadow: kind !== 'reef', receiveShadow: true }], materials: [{ kind: 'port', id: 'plant', source: 'plant' }] }, imports: [] }))),
 
 
-  nameBlob('people/catalogue.json', 'json', new TextEncoder().encode(encodeCanonicalJson(FIGURE_CATALOGUE))),
+  nameBlob(BOOK_FILES.catalogue, 'json', new TextEncoder().encode(encodeCanonicalJson(FIGURE_CATALOGUE))),
   nameBlob('world/building-life.json', 'json', new TextEncoder().encode(encodeCanonicalJson(buildingLife))),
   nameBlob('scenes/wreck.json', 'json', new TextEncoder().encode(encodeCanonicalJson(wreckScene))),
   nameBlob('scenes/trail.json', 'json', new TextEncoder().encode(encodeCanonicalJson(trailScene))),
   nameBlob('scenes/cove.json', 'json', new TextEncoder().encode(encodeCanonicalJson(coveScene))),
   nameBlob('scenes/cascade.json', 'json', new TextEncoder().encode(encodeCanonicalJson(cascadeScene))),
-  nameBlob('models/fixed-geometry.json', 'json', new TextEncoder().encode(encodeCanonicalJson(parseSectionValue(FixedGeometryGroupsSchema, fixedInventory.groups)))),
-  nameGuestBlob('quests/interaction-source.json', 'json', new TextEncoder().encode(encodeCanonicalJson({ constants: { interact: DRIFTWOOD_INTERACT, interactSpots: authoredSpots.rows } })), { jsonSchema: registeredJsonSchema('quests/interaction-source.json') }),
-  nameBlob('quests/chapter-director.json', 'json', new TextEncoder().encode(encodeCanonicalJson(CHAPTER_DIRECTOR))),
+  nameBlob(BOOK_FILES.groups, 'json', new TextEncoder().encode(encodeCanonicalJson(parseSectionValue(FixedGeometryGroupsSchema, fixedInventory.groups)))),
+  // HOST-AUDIT HA19 (`quests`): the quest page's part files, the values questTableParts.ts holds (table rows when on)
+  ...partBlob('quests/interaction-source.json', true),
+  ...partBlob('quests/chapter-director.json'),
   ...(haPort('unwake') ? [] : [nameBlob('quests/wake-boss.json', 'json', new TextEncoder().encode(encodeCanonicalJson(WAKE_ENCOUNTER)))]),
   nameBlob('look/gull-draw.json', 'json', new TextEncoder().encode(encodeCanonicalJson(GULL_DRAW))),
   nameBlob('look/fish-draw.json', 'json', new TextEncoder().encode(encodeCanonicalJson(FISH_DRAW))),
-  nameBlob('quests/stall.json', 'json', new TextEncoder().encode(encodeCanonicalJson(traderStall))),
-  nameBlob('people/cards.json', 'json', new TextEncoder().encode(encodeCanonicalJson(driftwoodKitFigureCards()))),
-  nameBlob('quests/trader.json', 'json', new TextEncoder().encode(encodeCanonicalJson(parseQuestPageInteractions(TRADER_PAGE)))),
-  nameBlob('quests/hints.json', 'json', new TextEncoder().encode(encodeCanonicalJson(parseQuestHintRows(questHints)))),
-  nameBlob('quests/services.json', 'json', new TextEncoder().encode(encodeCanonicalJson(parseQuestServiceActions(QUEST_SERVICES)))),
-  nameBlob('quests/story.json', 'json', new TextEncoder().encode(encodeCanonicalJson(PAGE_STORY))),
-  nameBlob('quests/achievements.json', 'json', new TextEncoder().encode(encodeCanonicalJson(parseAchievementCounterData(counterRows)))),nameBlob('quests/discovery.json', 'json', new TextEncoder().encode(encodeCanonicalJson({ places: DRIFTWOOD_PLACES, ...(haPort('gulls') ? {} : { guide: GUIDE }), glassCount: SEA_GLASS_COUNT, shardFlags: SHARD_FLAGS }))),
+  ...partBlob('quests/stall.json'),
+  nameBlob(BOOK_FILES.cards, 'json', new TextEncoder().encode(encodeCanonicalJson(driftwoodKitFigureCards()))),
+  ...partBlob('quests/trader.json'),
+  ...partBlob('quests/hints.json'),
+  ...partBlob('quests/services.json'),
+  ...partBlob('quests/story.json'),
+  nameBlob('quests/achievements.json', 'json', new TextEncoder().encode(encodeCanonicalJson(parseAchievementCounterData(counterRows)))),...partBlob('quests/discovery.json'),
   ...(haPort('unplace') ? [] : [nameBlob('sim/enemy-placement.json', 'json', new TextEncoder().encode(encodeCanonicalJson(placed)))]),
   ].filter(row => !PAGE_LIFE_FILES.has(row.file.name ?? '')));
-/** HOST-AUDIT HA19: the quest page's rows with the Wave 3 switches. `panel`: the page runs the chapter director itself
- *  (`files.director`) and reads no wake file (the fight's `ui` panel draws the bar and says its moments); `gulls`: the
- *  gull guide is the quest table's place guide, so the page names no guide system or height. */
-function haPagePorts(rows: typeof pageComposition): Record<string, unknown> {
-  const { encounter: _encounter, ...files } = rows.files, { guide: _guide, ...systems } = rows.systems, { guideHeight: _height, ...rest } = rows;
-  return { ...(haPort('gulls') ? { ...rest, systems } : rows), ...(haPort('panel') ? { files: { ...files, director: 'quests/chapter-director.json' } } : {}) };
+/** HOST-AUDIT HA19 (`quests`): the page composition file, none when the quest table's `pages` row holds it. */
+function questComposition(layouts: DriftwoodFixedLayouts): ReturnType<typeof nameBlob>[] {
+  return QUESTS ? [] : [nameBlob('quests/page-composition.json', 'json', new TextEncoder().encode(encodeCanonicalJson(driftwoodPageRows(layouts))))];
 }
-function questComposition(layouts: DriftwoodFixedLayouts) {
-  return nameBlob('quests/page-composition.json', 'json', new TextEncoder().encode(encodeCanonicalJson(questPageCompositionRows({ ...haPagePorts(pageComposition), frames: questFrames, events: questEvents, deaths: questDeaths.page, entryResources: { world: driftwoodQuestWorld(layouts), figures: driftwoodQuestFigures(), continuation: driftwoodQuestContinuation() } }))));
+/** A quest page part file from its questTableParts.ts value; none when the table holds it. */
+function partBlob(name: string, guest = false): ReturnType<typeof nameBlob>[] {
+  const files = driftwoodQuestPartFiles();
+  if (!(name in files)) return [];
+  const bytes = new TextEncoder().encode(encodeCanonicalJson(files[name]));
+  return [guest ? nameGuestBlob(name, 'json', bytes, { jsonSchema: registeredJsonSchema(name as 'quests/interaction-source.json') }) : nameBlob(name, 'json', bytes)];
 }
 /** The JSON files that write the return program (WASM-HOST H13: each carries its v2 projection). */
 export function returnComposition(guests: DriftwoodGuestRows): NamedBlob[] {
@@ -177,13 +165,13 @@ function directorModuleRow(hash: string) {
 }
 /** The platform sections in their declared order; `world/scenes` joins once the scene banks are built (prepareOutput). */
 function platformRows(scenes: ReturnType<typeof worldScenes> | undefined, layouts?: DriftwoodFixedLayouts, facts?: DriftwoodIslandFacts, guests?: DriftwoodGuestRows, flockHash?: string): Map<PlatformDataSectionName, unknown> {
-  return new Map<PlatformDataSectionName, unknown>([...DRIFTWOOD_CLIENT_SECTIONS.map(({name,value}) => [name,value] as const), ['explore/catalogue', EXPLORER_CATALOGUE], ...(haPort('swept') ? [] : [['held/melee', swords] as const]), ['server/quest', driftwoodQuestServer()], ['server/world', driftwoodServerWorld()], ['look/toon', TOON_LOOK], ...(guests === undefined ? [] : [['view/modules', [{ id: 'driftwood.bridge-sway', module: `blobs/wasm/${guests.bridge.compiled.hash}.wasm`, side: 'view', ...BRIDGE_SWAY_SCRIPT }, ...(flockHash === undefined ? [] : [{ id: 'driftwood.flocks', module: `blobs/wasm/${flockHash}.wasm`, side: 'view', ...FLOCK_SCRIPT }])]] as const]), ['client/plan', { ...clientPlan, features: [...driftwoodCatalogueFeatures(viewPlanFeatures(clientPlan.features)), ...(layouts === undefined ? [] : [{kind:'world.assembly',library:'driftwood.island',catalogue:'models/world-scenes.json',farStandIn:true,rows:VIEWS ? withFishStage(driftwoodWorldStages(layouts)) : driftwoodWorldStages(layouts)}]), { kind: 'world.updates', rows: driftwoodWorldUpdates() }, { kind: 'view.program', id: 'bridge-sway', rows: driftwoodBridgeSway(), module: 'views/bridge-sway.wasm' }, ...(flockHash === undefined ? [] : [{ kind: 'view.program', id: 'flocks', rows: flockViewRows(), module: 'views/flocks.wasm' }]), ...(haPort('movers') ? [] : [{ kind: 'world.movers', ...driftwoodMoverOwners() }]), ...(facts === undefined ? [] : [{ kind: 'world.baked', rows: [driftwoodBakedCove(facts)] }]), ...(layouts === undefined ? [] : [{ kind: 'world.water', rows: [driftwoodOceanWaterRow(layouts)] }]), { kind: 'world.sets', rows: placeSetRows() }] }], ...(scenes === undefined ? [] : [['world/scenes', scenes] as const]), ...(layouts === undefined ? [] : [['held/arms', driftwoodHeldArms(layouts.wreck)] as const]), ['ui/strings', strings], ['ui/completion', completionRows()], ...(guests === undefined ? [] : [['actors/return-scripts', [returnProjectionRow(guests.returnProgram)]] as const, ['sim/modules', [directorModuleRow(guests.director.module)]] as const]), ['sim/scripts', [...CAPTAIN_DECISION, ...BARREL_DECISION]], ['sim/bodies', BARREL_BODIES], ['actors/moves', CAPTAIN_MOVES], ['actors/strikes', CAPTAIN_STRIKES], ['world/targets',CAPTAIN_TARGETS], ...(haPort('posts') ? [['world/waypoints', driftwoodPosts()] as const] : [])]);
+  return new Map<PlatformDataSectionName, unknown>([...DRIFTWOOD_CLIENT_SECTIONS.map(({name,value}) => [name,value] as const), ['explore/catalogue', EXPLORER_CATALOGUE], ...(haPort('swept') ? [] : [['held/melee', swords] as const]), ...(QUESTS ? [] : [['server/quest', driftwoodQuestServer()] as const]), ['server/world', driftwoodServerWorld()], ['look/toon', TOON_LOOK], ...(guests === undefined ? [] : [['view/modules', [{ id: 'driftwood.bridge-sway', module: `blobs/wasm/${guests.bridge.compiled.hash}.wasm`, side: 'view', ...BRIDGE_SWAY_SCRIPT }, ...(flockHash === undefined ? [] : [{ id: 'driftwood.flocks', module: `blobs/wasm/${flockHash}.wasm`, side: 'view', ...FLOCK_SCRIPT }])]] as const]), ['client/plan', { ...clientPlan, features: [...driftwoodCatalogueFeatures(viewPlanFeatures(questTableEntryRows(namedFigureFiles(clientPlan.features)))), ...(layouts === undefined ? [] : [{kind:'world.assembly',library:'driftwood.island',catalogue:BOOK_FILES.models,farStandIn:true,rows:VIEWS ? withFishStage(driftwoodWorldStages(layouts)) : driftwoodWorldStages(layouts)}]), { kind: 'world.updates', rows: driftwoodWorldUpdates() }, { kind: 'view.program', id: 'bridge-sway', rows: driftwoodBridgeSway(), module: 'views/bridge-sway.wasm' }, ...(flockHash === undefined ? [] : [{ kind: 'view.program', id: 'flocks', rows: flockViewRows(), module: 'views/flocks.wasm' }]), ...(haPort('movers') ? [] : [{ kind: 'world.movers', ...driftwoodMoverOwners() }]), ...(facts === undefined ? [] : [{ kind: 'world.baked', rows: [driftwoodBakedCove(facts)] }]), ...(layouts === undefined ? [] : [{ kind: 'world.water', rows: [driftwoodOceanWaterRow(layouts)] }]), { kind: 'world.sets', rows: placeSetRows() }] }], ...(scenes === undefined ? [] : [['world/scenes', scenes] as const]), ...(layouts === undefined ? [] : [['held/arms', driftwoodHeldArms(layouts.wreck)] as const]), ['ui/strings', strings], ['ui/completion', completionRows()], ...(guests === undefined ? [] : [['actors/return-scripts', [returnProjectionRow(guests.returnProgram)]] as const, ['sim/modules', [directorModuleRow(guests.director.module)]] as const]), ['sim/scripts', [...CAPTAIN_DECISION, ...BARREL_DECISION]], ['sim/bodies', BARREL_BODIES], ['actors/moves', CAPTAIN_MOVES], ['actors/strikes', CAPTAIN_STRIKES], ['world/targets',CAPTAIN_TARGETS], ...(haPort('posts') ? [['world/waypoints', driftwoodPosts()] as const] : [])]);
 }
 export const output: { blobs: { name: string; kind: string; source: string; }[]; platform: ReturnType<typeof emitPlatformSections>; namedFiles: readonly { path: string; kind: "audio" | "glb" | "ktx2" | "json" | "wasm" | "image" | "tile" | "bin"; name?: string; commons?: true; jsonSchema?: Record<string, unknown>; critical: boolean; hash: string; compressed: number; decoded: number; gpu: number; triangles: number; draws: number; dependencies: ReturnType<typeof emitNamedBlobs>["files"][number]["dependencies"]; }[]; assets: ReadonlyMap<string, Uint8Array>; } = { ...DRIFTWOOD_OUTPUT, blobs: [...DRIFTWOOD_OUTPUT.blobs, ...driftwoodPhysicsSources()], platform: emitPlatformSections(platformRows(undefined)), namedFiles: placements.files, assets: placements.assets };
 
 /** Complete layout-dependent rows from the owned fixed facts, before binary banks join. */
 export function driftwoodOutputRows(layouts: DriftwoodFixedLayouts, facts: DriftwoodIslandFacts, guests: DriftwoodGuestRows): typeof output {
-  const questFiles = emitNamedBlobs([questComposition(layouts), ...driftwoodPlacementPages(layouts).files]);
+  const questFiles = emitNamedBlobs([...questComposition(layouts), ...driftwoodPlacementPages(layouts).files]);
   const directorFiles = emitNamedBlobs([directorComposition(guests), ...returnComposition(guests)]);
   const placedFiles = [...output.namedFiles, ...directorFiles.files].sort((a, b) => (a.name ?? '') < (b.name ?? '') ? -1 : (a.name ?? '') > (b.name ?? '') ? 1 : 0);
   const placedAssets = new Map([...output.assets, ...directorFiles.assets].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
@@ -199,7 +187,7 @@ export const sections: { 'world/movers': { movers: ReturnType<typeof captureDrif
 /** The scene banks' own named JSON: the rock scene and the site catalogue. */
 export function driftwoodCatalogueFiles(banks: DriftwoodSceneBanks): ReturnType<typeof emitNamedBlobs> {
   return emitNamedBlobs([nameBlob('scenes/rocks.json', 'json', new TextEncoder().encode(encodeCanonicalJson(banks.rocks.scene))),
-    nameBlob('models/world-scenes.json', 'json', new TextEncoder().encode(encodeCanonicalJson(siteCatalogue(banks))))]);
+    nameBlob(BOOK_FILES.models, 'json', new TextEncoder().encode(encodeCanonicalJson(siteCatalogue(banks))))]);
 }
 
 /** Prototype geometry and the cove's and sea's page files (I8) belong to the owned-byte cache, never a generated asset

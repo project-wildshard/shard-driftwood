@@ -41,6 +41,10 @@ const sharedContracts: Readonly<Record<string, string>> = {
     'people/catalogue.json': 'figures.FigureCatalogue',
     'people/cards.json': 'questFigures.KitFigureCards',
     'models/world-scenes.json': 'worldSceneModels.WorldSceneModels',
+    // HOST-AUDIT HA22 `names`: the book folders' names (bookFiles.ts), the same contracts
+    'people/catalogue/figures.json': 'figures.FigureCatalogue',
+    'people/cards/kit.json': 'questFigures.KitFigureCards',
+    'models/world-scenes/sites.json': 'worldSceneModels.WorldSceneModels',
     'quests/chapter-director.json': 'chapterDirector.ChapterDirector',
     'quests/trader.json': 'questInteractions.QuestPageInteractions',
     'quests/steps.json': 'questSteps.QuestStepRows',
@@ -51,6 +55,7 @@ const sharedContracts: Readonly<Record<string, string>> = {
 };
 const schemas: Readonly<Record<string, NamedJsonComposition>> = {
     'models/fixed-geometry.json': FixedGeometryGroupsSchema,
+    'models/fixed-geometry/groups.json': FixedGeometryGroupsSchema,
     'look/gull-draw.json': PosedLibrarySchema,
     'look/fish-draw.json': PosedLibrarySchema,
     'quests/stall.json': QuestTraderSchema,
