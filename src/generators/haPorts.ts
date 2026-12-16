@@ -30,7 +30,10 @@ export type HaPort = 'camps' | 'views'
   | 'bodies'
   // HA13 (G1): each `world/movers` row names the owner it poses (`view`), so the `world.movers` plan row goes. Needs
   // format 0.112 and its engine reader.
-  | 'movers';
+  | 'movers'
+  // HA7 (`look.toon-day`, HA6's G2 row): the toon sky's day and its length leave look/toon for the one `world/days` row,
+  // the row the format's `ha6-day-sky` repair writes from them (`src/data/toonDayRow.json`)
+  | 'looks';
 
 // Wave 2's cut (format 0.110, engine v0.1.138, sdk 0.10.8) carries every reader. `stands` stays off: it reorders a live
 // room's bodies, so a save from a room on the live build would be refused at the level fingerprint. Z1 (sdk 0.10.10,
