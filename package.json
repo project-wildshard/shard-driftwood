@@ -1,6 +1,6 @@
 {
   "name": "@wildshard/shard-driftwood",
-  "version": "0.0.28",
+  "version": "0.0.29",
   "private": true,
   "description": "Driftwood Isle: a Wildshard shard.",
   "type": "module",
