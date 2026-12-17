@@ -60,8 +60,11 @@ export type HaPort = 'camps' | 'views'
 // Lane zone-fix (0.118, built ahead on a scratch sdk): `names`, `quests`, `scenes`, `looks` and `creatures` join them,
 // each proven tick-equal by name in lane zone-on (W4-zone-int.md "zone-on"); `names` with `quests` needs format 0.118's
 // page entry figures to admit `catalogue` and `models` (zone-on-format-entry-figures.patch, in the cut).
+// Round 2 (lane f114-dw2, sdk 0.10.17, format 0.120.0, engine 0.1.152 stands the three rows from the entry): `entries`
+// joins, proven on that toolchain: off vs on only the three rows and the entry's keys, ha-port-compare identical, saves
+// across the flip (tape and mid-chain) play on equal, the chain driver equal (746 ticks, 15 legs).
 const ON: ReadonlySet<HaPort> = new Set<HaPort>(['camps', 'views', 'swell', 'posts', 'debug', 'swept', 'verbs', 'tabs', 'wake', 'light', 'unplace', 'panel', 'unwake', 'gulls', 'bodies', 'movers',
-  'names', 'quests', 'scenes', 'looks', 'creatures']);
+  'names', 'quests', 'scenes', 'looks', 'creatures', 'entries']);
 
 /** Whether a HOST-AUDIT port is switched on for this build. */
 export function haPort(port: HaPort): boolean {

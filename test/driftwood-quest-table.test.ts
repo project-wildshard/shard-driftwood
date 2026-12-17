@@ -38,9 +38,9 @@ test('quests is on (format 0.118): no switch named, each file is its table row',
   expect(continuation.loot['stall']).toBe(ids.stall);
   expect(continuation.loot).not.toHaveProperty('shop');
   // the entry rows and the server rows name the table
-  // (lane dw-quests-2: the composition row is the page row's entry, so it goes)
-  expect(parts.questTableEntryRows(PLAN)).toEqual([{ kind: 'quest.continuation', table: page['id'] }, { kind: 'quest.world', table: page['id'], ambient: 'gulls' }, PLAN[2]]);
-  expect(parts.driftwoodPageEntry(PLAN)).toEqual({ reference: 'ref', figures: { draws: 'draws' } });
+  // (lane dw-quests-2: the composition row is the page row's entry, so it goes; lane f114-dw2: `entries` is in ON, so
+  // the other three go too, into the entry, below)
+  expect(parts.questTableEntryRows(PLAN)).toEqual([]);
   const text = JSON.stringify(server);
   for (const file of PARTS) expect(text).not.toContain(file);
   expect(text).toContain(JSON.stringify({ section: 'quests/quests', path: ['quests', 'directors', '0', 'director'] }));
@@ -48,18 +48,21 @@ test('quests is on (format 0.118): no switch named, each file is its table row',
 });
 
 // HOST-AUDIT HA19 `entries` (lane dw-quest-rows, format 0.120): the page row's entry also stands the continuation, the
-// quest world and the places reference, so the plan writes none of the three; each row the engine stands from the
-// entry (its `withTablePages`) is the very row the plan wrote without the switch
-test('entries: the entry stands the three rows the plan wrote', async () => {
-  const off = await load('');
-  const page = off.parts.driftwoodPageRows(DRIFTWOOD_LAYOUTS) as Json, id = page['id'] as string;
-  const written = off.parts.questTableEntryRows(PLAN).filter(row => row.kind !== 'quest.composition');
-  const { parts } = await load('entries');
+// quest world and the places reference, so the plan writes none of the three. `entries` is in ON (lane f114-dw2, sdk
+// 0.10.17), so the off rows are no longer built: `written` is what the plan wrote before the flip (1f334ad's off side,
+// proven equal on ha-port-compare, saves across the flip and the chain driver). Each row the engine stands from the
+// entry (its `withTablePages`) is that very row.
+test('entries is on (format 0.120): no switch named, the entry stands the three rows the plan wrote', async () => {
+  const { parts } = await load('');
+  expect(parts.ENTRIES).toBe(true);
+  const page = parts.driftwoodPageRows(DRIFTWOOD_LAYOUTS) as Json, id = page['id'] as string;
+  const written: Json[] = [{ kind: 'quest.continuation', table: id }, { kind: 'quest.world', table: id, ambient: 'gulls' }, PLAN[2] as Json];
   expect(parts.questTableEntryRows(PLAN)).toEqual([]);
   const entry = parts.driftwoodPageEntry(PLAN) as Json;
   expect(entry).toEqual({ reference: 'ref', figures: { draws: 'draws' }, continuation: true, world: {}, referenceOwner: true });
+  expect((await load('entries')).parts.driftwoodPageEntry(PLAN)).toEqual(entry);
   // as the engine stands them; the world's ambient goes as `views` drops it from the plan row (viewPlanFeatures)
   const stood = [{ kind: 'quest.continuation', table: id }, { kind: 'quest.world', table: id, ...entry['world'] as Json }, { kind: 'quest.reference', id: entry['reference'] }];
-  expect(stood).toEqual(written.map(row => row.kind === 'quest.world' ? { kind: row.kind, table: row['table'] } : row));
+  expect(stood).toEqual(written.map(row => row['kind'] === 'quest.world' ? { kind: row['kind'], table: row['table'] } : row));
   expect(() => parts.driftwoodPageEntry([...PLAN, { kind: 'quest.reference', id: 'other' }])).toThrow(/reference/);
 });

@@ -36,3 +36,8 @@ test('switch creatures (HA15): on from the 0.118 upload (lane zone-fix), with no
   // the page composition writes the return files only with `creatures` off
   expect(readFileSync(new URL('../src/generators/output.ts', import.meta.url), 'utf8')).toContain("haPort('creatures') ? [] : returnComposition(guests)");
 });
+
+test('switch entries (HA19): on from round 2 (lane f114-dw2, sdk 0.10.17), with no switch named', () => {
+  delete process.env['WS_HA_PORTS'];
+  expect(haPort('entries')).toBe(true);
+});
